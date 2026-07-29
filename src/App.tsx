@@ -1,0 +1,150 @@
+import React, { useEffect } from 'react';
+import { motion, useMotionValue, useSpring } from 'motion/react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faTwitter,
+  faInstagram,
+  faSoundcloud,
+  faBandcamp,
+} from '@fortawesome/free-brands-svg-icons';
+import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
+
+const SOCIALS = [
+  {
+    name: 'Twitter',
+    url: 'https://twitter.com/drunkponies',
+    icon: <FontAwesomeIcon icon={faTwitter} className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" />,
+  },
+  {
+    name: 'Instagram',
+    url: 'https://www.instagram.com/drunkponiesmg',
+    icon: <FontAwesomeIcon icon={faInstagram} className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" />,
+  },
+  {
+    name: 'SoundCloud',
+    url: 'https://soundcloud.com/drunkponies',
+    icon: <FontAwesomeIcon icon={faSoundcloud} className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" />,
+  },
+  {
+    name: 'Bandcamp',
+    url: 'https://drunkponies.bandcamp.com',
+    icon: <FontAwesomeIcon icon={faBandcamp} className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" />,
+  },
+  {
+    name: 'Email',
+    url: 'mailto:contact@drunkponies.com',
+    icon: <FontAwesomeIcon icon={faEnvelope} className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" />,
+  },
+];
+
+export default function App() {
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const springConfig = { damping: 25, stiffness: 150 };
+  const dx = useSpring(mouseX, springConfig);
+  const dy = useSpring(mouseY, springConfig);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      const { innerWidth, innerHeight } = window;
+      const offsetX = (e.clientX - innerWidth / 2) / (innerWidth / 2);
+      const offsetY = (e.clientY - innerHeight / 2) / (innerHeight / 2);
+      mouseX.set(offsetX * 18);
+      mouseY.set(offsetY * 18);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, [mouseX, mouseY]);
+
+  return (
+    <div className="relative min-h-screen bg-white text-black flex flex-col items-center justify-center p-4 sm:p-12 selection:bg-black selection:text-white overflow-hidden">
+      {/* Subtle Grain / Zine Noise Texture Overlay */}
+      <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.14] mix-blend-multiply">
+        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <filter id="noiseFilter">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#noiseFilter)" />
+        </svg>
+      </div>
+
+      <main className="relative z-10 w-full max-w-4xl mx-auto flex flex-col items-center justify-center text-center space-y-8 sm:space-y-12">
+        {/* Apply Link Above Logo */}
+        <motion.div
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="flex justify-center w-full"
+        >
+          <a
+            href="https://forms.cloud.microsoft/r/ecq29PB0KM"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+          >
+            APPLY TO JOIN →
+          </a>
+        </motion.div>
+
+        {/* Large Centered Circular Logo/PFP (No border) */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          style={{ x: dx, y: dy }}
+          className="w-[78vw] h-[78vw] max-w-[384px] max-h-[384px] sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-full overflow-hidden flex items-center justify-center bg-white pointer-events-auto select-none mx-auto shrink-0"
+        >
+          <img
+            src="/assets/images/drunk%20ponies%20spinning.gif"
+            alt="Drunk Ponies"
+            className="w-full h-full object-cover"
+          />
+        </motion.div>
+
+        {/* Larger Social Icons Row */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={{
+            hidden: { opacity: 0 },
+            visible: {
+              opacity: 1,
+              transition: {
+                delayChildren: 0.2,
+                staggerChildren: 0.08,
+              },
+            },
+          }}
+          className="flex items-center justify-center gap-5 sm:gap-10 md:gap-12 w-full flex-wrap"
+        >
+          {SOCIALS.map((social) => (
+            <motion.a
+              key={social.name}
+              href={social.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={social.name}
+              aria-label={social.name}
+              variants={{
+                hidden: { opacity: 0, scale: 0.8, y: 8 },
+                visible: {
+                  opacity: 1,
+                  scale: 1,
+                  y: 0,
+                  transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+                },
+              }}
+              whileHover={{ scale: 1.15 }}
+              whileTap={{ scale: 0.95 }}
+              className="text-black hover:opacity-50 transition-colors duration-200 p-2 focus:outline-none flex items-center justify-center"
+            >
+              {social.icon}
+            </motion.a>
+          ))}
+        </motion.div>
+      </main>
+    </div>
+  );
+}

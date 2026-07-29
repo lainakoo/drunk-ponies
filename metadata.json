@@ -1,0 +1,6 @@
+{
+  "name": "Drunk Ponies",
+  "description": "Official landing page for Drunk Ponies label with links to socials and streaming platforms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
