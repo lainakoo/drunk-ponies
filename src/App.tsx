@@ -6,6 +6,8 @@ import {
   faInstagram,
   faSoundcloud,
   faBandcamp,
+  faDiscord,
+  faYoutube,
 } from '@fortawesome/free-brands-svg-icons';
 import { faEnvelope, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
 
@@ -16,6 +18,12 @@ const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
   '/instagram': { url: 'https://www.instagram.com/drunkponiesmg', name: 'Instagram' },
   '/ig': { url: 'https://www.instagram.com/drunkponiesmg', name: 'Instagram' },
   '/insta': { url: 'https://www.instagram.com/drunkponiesmg', name: 'Instagram' },
+
+  '/youtube': { url: 'https://youtube.com/@drunkponies', name: 'YouTube' },
+  '/yt': { url: 'https://youtube.com/@drunkponies', name: 'YouTube' },
+
+  '/discord': { url: 'https://discord.com/invite/J8QgpzWFah', name: 'Discord' },
+  '/dc': { url: 'https://discord.com/invite/J8QgpzWFah', name: 'Discord' },
 
   '/soundcloud': { url: 'https://soundcloud.com/drunkponies', name: 'SoundCloud' },
   '/sc': { url: 'https://soundcloud.com/drunkponies', name: 'SoundCloud' },
@@ -41,32 +49,42 @@ const SOCIALS = [
   {
     name: 'Twitter',
     url: 'https://twitter.com/drunkponies',
-    icon: <FontAwesomeIcon icon={faTwitter} className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" />,
+    icon: <FontAwesomeIcon icon={faTwitter} className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14" />,
   },
   {
     name: 'Instagram',
     url: 'https://www.instagram.com/drunkponiesmg',
-    icon: <FontAwesomeIcon icon={faInstagram} className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" />,
+    icon: <FontAwesomeIcon icon={faInstagram} className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14" />,
+  },
+  {
+    name: 'YouTube',
+    url: 'https://youtube.com/@drunkponies',
+    icon: <FontAwesomeIcon icon={faYoutube} className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14" />,
+  },
+  {
+    name: 'Discord',
+    url: 'https://discord.com/invite/J8QgpzWFah',
+    icon: <FontAwesomeIcon icon={faDiscord} className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14" />,
   },
   {
     name: 'SoundCloud',
     url: 'https://soundcloud.com/drunkponies',
-    icon: <FontAwesomeIcon icon={faSoundcloud} className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" />,
+    icon: <FontAwesomeIcon icon={faSoundcloud} className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14" />,
   },
   {
     name: 'Bandcamp',
     url: 'https://drunkponies.bandcamp.com',
-    icon: <FontAwesomeIcon icon={faBandcamp} className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" />,
+    icon: <FontAwesomeIcon icon={faBandcamp} className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14" />,
   },
   {
     name: 'Store',
     url: 'https://shop.drunkponies.com',
-    icon: <FontAwesomeIcon icon={faShoppingCart} className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" />,
+    icon: <FontAwesomeIcon icon={faShoppingCart} className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14" />,
   },
   {
     name: 'Email',
     url: 'mailto:contact@drunkponies.com',
-    icon: <FontAwesomeIcon icon={faEnvelope} className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" />,
+    icon: <FontAwesomeIcon icon={faEnvelope} className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14" />,
   },
 ];
 
@@ -261,7 +279,7 @@ export default function App() {
               },
             },
           }}
-          className="flex items-center justify-center gap-5 sm:gap-10 md:gap-12 w-full flex-wrap"
+          className="grid grid-cols-4 sm:grid-cols-8 gap-3 sm:gap-6 md:gap-8 w-full max-w-xs sm:max-w-2xl md:max-w-4xl mx-auto place-items-center justify-center"
         >
           {SOCIALS.map((social) => (
             <motion.a
