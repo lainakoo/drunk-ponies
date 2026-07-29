@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'motion/react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -7,7 +7,35 @@ import {
   faSoundcloud,
   faBandcamp,
 } from '@fortawesome/free-brands-svg-icons';
-import { faEnvelope, faStore, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+import { faEnvelope, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+
+const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
+  '/twitter': { url: 'https://twitter.com/drunkponies', name: 'Twitter' },
+  '/x': { url: 'https://twitter.com/drunkponies', name: 'Twitter' },
+
+  '/instagram': { url: 'https://www.instagram.com/drunkponiesmg', name: 'Instagram' },
+  '/ig': { url: 'https://www.instagram.com/drunkponiesmg', name: 'Instagram' },
+  '/insta': { url: 'https://www.instagram.com/drunkponiesmg', name: 'Instagram' },
+
+  '/soundcloud': { url: 'https://soundcloud.com/drunkponies', name: 'SoundCloud' },
+  '/sc': { url: 'https://soundcloud.com/drunkponies', name: 'SoundCloud' },
+
+  '/bandcamp': { url: 'https://drunkponies.bandcamp.com', name: 'Bandcamp' },
+  '/bc': { url: 'https://drunkponies.bandcamp.com', name: 'Bandcamp' },
+
+  '/store': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
+  '/shop': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
+  '/merch': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
+
+  '/apply': { url: 'https://forms.cloud.microsoft/r/ecq29PB0KM', name: 'Application' },
+  '/join': { url: 'https://forms.cloud.microsoft/r/ecq29PB0KM', name: 'Application' },
+  '/application': { url: 'https://forms.cloud.microsoft/r/ecq29PB0KM', name: 'Application' },
+  '/form': { url: 'https://forms.cloud.microsoft/r/ecq29PB0KM', name: 'Application' },
+
+  '/email': { url: 'mailto:contact@drunkponies.com', name: 'Email' },
+  '/contact': { url: 'mailto:contact@drunkponies.com', name: 'Email' },
+  '/mail': { url: 'mailto:contact@drunkponies.com', name: 'Email' },
+};
 
 const SOCIALS = [
   {
@@ -43,6 +71,8 @@ const SOCIALS = [
 ];
 
 export default function App() {
+  const [redirecting, setRedirecting] = useState<{ url: string; name: string } | null>(null);
+
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
@@ -51,6 +81,14 @@ export default function App() {
   const dy = useSpring(mouseY, springConfig);
 
   useEffect(() => {
+    const rawPath = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+    const match = REDIRECT_MAP[rawPath];
+    if (match) {
+      setRedirecting(match);
+      window.location.replace(match.url);
+      return;
+    }
+
     const handleMouseMove = (e: MouseEvent) => {
       const { innerWidth, innerHeight } = window;
       const offsetX = (e.clientX - innerWidth / 2) / (innerWidth / 2);
@@ -62,6 +100,22 @@ export default function App() {
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, [mouseX, mouseY]);
+
+  if (redirecting) {
+    return (
+      <div className="min-h-screen bg-white text-black flex flex-col items-center justify-center p-6 text-center font-mono">
+        <p className="text-lg font-bold tracking-widest uppercase mb-4">
+          Redirecting to {redirecting.name}...
+        </p>
+        <a
+          href={redirecting.url}
+          className="text-xs sm:text-sm underline hover:opacity-60 transition-opacity"
+        >
+          Click here if you are not redirected automatically
+        </a>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-screen bg-white text-black flex flex-col items-center justify-center p-4 sm:p-12 selection:bg-black selection:text-white overflow-hidden">
