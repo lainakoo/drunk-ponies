@@ -72,6 +72,7 @@ const SOCIALS = [
 
 export default function App() {
   const [redirecting, setRedirecting] = useState<{ url: string; name: string } | null>(null);
+  const [is404, setIs404] = useState<boolean>(false);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -82,11 +83,15 @@ export default function App() {
 
   useEffect(() => {
     const rawPath = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-    const match = REDIRECT_MAP[rawPath];
-    if (match) {
-      setRedirecting(match);
-      window.location.replace(match.url);
-      return;
+    if (rawPath && rawPath !== '') {
+      const match = REDIRECT_MAP[rawPath];
+      if (match) {
+        setRedirecting(match);
+        window.location.replace(match.url);
+        return;
+      } else {
+        setIs404(true);
+      }
     }
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -113,6 +118,51 @@ export default function App() {
         >
           Click here if you are not redirected automatically
         </a>
+      </div>
+    );
+  }
+
+  if (is404) {
+    return (
+      <div className="relative min-h-screen bg-white text-black flex flex-col items-center justify-center p-6 text-center font-mono selection:bg-black selection:text-white overflow-hidden">
+        {/* Subtle Grain Overlay */}
+        <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.14] mix-blend-multiply">
+          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <filter id="noiseFilter404">
+              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+            </filter>
+            <rect width="100%" height="100%" filter="url(#noiseFilter404)" />
+          </svg>
+        </div>
+
+        <main className="relative z-10 flex flex-col items-center max-w-md space-y-6">
+          <div className="w-32 h-32 rounded-full overflow-hidden bg-white select-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] border-2 border-black">
+            <img
+              src="/assets/images/drunk%20ponies%20spinning.gif"
+              alt="Drunk Ponies"
+              className="w-full h-full object-cover"
+            />
+          </div>
+
+          <h1 className="text-4xl sm:text-6xl font-black tracking-tighter uppercase">
+            404
+          </h1>
+
+          <p className="text-sm sm:text-base text-gray-800 uppercase tracking-wider font-semibold">
+            Page Not Found
+          </p>
+
+          <p className="text-xs text-gray-500 max-w-xs">
+            The page you are looking for does not exist or has been moved.
+          </p>
+
+          <a
+            href="/"
+            className="inline-block text-xs sm:text-sm font-mono uppercase tracking-[0.2em] font-bold text-black border-2 border-black px-6 py-3 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none mt-4"
+          >
+            ← BACK TO HOME
+          </a>
+        </main>
       </div>
     );
   }
