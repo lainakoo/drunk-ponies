@@ -7,7 +7,7 @@ import {
   faSoundcloud,
   faBandcamp,
 } from '@fortawesome/free-brands-svg-icons';
-import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
+import { faEnvelope, faStore, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
 
 const SOCIALS = [
   {
@@ -29,6 +29,11 @@ const SOCIALS = [
     name: 'Bandcamp',
     url: 'https://drunkponies.bandcamp.com',
     icon: <FontAwesomeIcon icon={faBandcamp} className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" />,
+  },
+  {
+    name: 'Store',
+    url: 'https://shop.drunkponies.com',
+    icon: <FontAwesomeIcon icon={faShoppingCart} className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16" />,
   },
   {
     name: 'Email',
@@ -71,12 +76,12 @@ export default function App() {
       </div>
 
       <main className="relative z-10 w-full max-w-4xl mx-auto flex flex-col items-center justify-center text-center space-y-8 sm:space-y-12">
-        {/* Apply Link Above Logo */}
+        {/* Action Links Above Logo */}
         <motion.div
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="flex justify-center w-full"
+          className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full"
         >
           <a
             href="https://forms.cloud.microsoft/r/ecq29PB0KM"
@@ -85,6 +90,14 @@ export default function App() {
             className="inline-block text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
           >
             APPLY TO JOIN →
+          </a>
+          <a
+            href="https://shop.drunkponies.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+          >
+            STORE <FontAwesomeIcon icon={faShoppingCart} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </a>
         </motion.div>
 
