@@ -1,6 +1,36 @@
 <!doctype html>
 <html lang="en" class="bg-white text-black antialiased">
   <head>
+    <script>
+      (function() {
+        var map = {
+          '/twitter': 'https://twitter.com/drunkponies',
+          '/x': 'https://twitter.com/drunkponies',
+          '/instagram': 'https://www.instagram.com/drunkponiesmg',
+          '/ig': 'https://www.instagram.com/drunkponiesmg',
+          '/insta': 'https://www.instagram.com/drunkponiesmg',
+          '/soundcloud': 'https://soundcloud.com/drunkponies',
+          '/sc': 'https://soundcloud.com/drunkponies',
+          '/bandcamp': 'https://drunkponies.bandcamp.com',
+          '/bc': 'https://drunkponies.bandcamp.com',
+          '/store': 'https://shop.drunkponies.com',
+          '/shop': 'https://shop.drunkponies.com',
+          '/merch': 'https://shop.drunkponies.com',
+          '/apply': 'https://forms.cloud.microsoft/r/ecq29PB0KM',
+          '/join': 'https://forms.cloud.microsoft/r/ecq29PB0KM',
+          '/application': 'https://forms.cloud.microsoft/r/ecq29PB0KM',
+          '/form': 'https://forms.cloud.microsoft/r/ecq29PB0KM',
+          '/email': 'mailto:contact@drunkponies.com',
+          '/contact': 'mailto:contact@drunkponies.com',
+          '/mail': 'mailto:contact@drunkponies.com'
+        };
+        var p = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+        if (map[p]) {
+          window.location.replace(map[p]);
+        }
+      })();
+    </script>
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>drunk ponies</title>

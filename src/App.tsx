@@ -70,9 +70,50 @@ const SOCIALS = [
   },
 ];
 
+function LogoImage({ className = "" }: { className?: string }) {
+  const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = React.useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    if (imgRef.current && imgRef.current.complete) {
+      setIsLoaded(true);
+    }
+  }, []);
+
+  return (
+    <div className={`relative rounded-full overflow-hidden flex items-center justify-center ${className}`}>
+      {/* Spinner loader before image loads */}
+      {!isLoaded && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-1/4 h-1/4 rounded-full border-2 border-black/20 border-t-black animate-spin" />
+        </div>
+      )}
+      <img
+        ref={imgRef}
+        src="/assets/images/drunk%20ponies%20spinning.gif"
+        alt="Drunk Ponies"
+        onLoad={() => setIsLoaded(true)}
+        onError={() => setIsLoaded(true)}
+        className={`w-full h-full object-cover rounded-full transition-opacity duration-500 ${
+          isLoaded ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+    </div>
+  );
+}
+
 export default function App() {
-  const [redirecting, setRedirecting] = useState<{ url: string; name: string } | null>(null);
   const [is404, setIs404] = useState<boolean>(false);
+
+  // Instant redirect check before React render loop
+  const rawPath = typeof window !== 'undefined' ? window.location.pathname.toLowerCase().replace(/\/+$/, '') : '';
+  if (rawPath && rawPath !== '') {
+    const match = REDIRECT_MAP[rawPath];
+    if (match) {
+      window.location.replace(match.url);
+      return null;
+    }
+  }
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -82,16 +123,8 @@ export default function App() {
   const dy = useSpring(mouseY, springConfig);
 
   useEffect(() => {
-    const rawPath = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-    if (rawPath && rawPath !== '') {
-      const match = REDIRECT_MAP[rawPath];
-      if (match) {
-        setRedirecting(match);
-        window.location.replace(match.url);
-        return;
-      } else {
-        setIs404(true);
-      }
+    if (rawPath && rawPath !== '' && !REDIRECT_MAP[rawPath]) {
+      setIs404(true);
     }
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -104,28 +137,12 @@ export default function App() {
 
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, [mouseX, mouseY]);
-
-  if (redirecting) {
-    return (
-      <div className="min-h-screen bg-white text-black flex flex-col items-center justify-center p-6 text-center font-mono">
-        <p className="text-lg font-bold tracking-widest uppercase mb-4">
-          Redirecting to {redirecting.name}...
-        </p>
-        <a
-          href={redirecting.url}
-          className="text-xs sm:text-sm underline hover:opacity-60 transition-opacity"
-        >
-          Click here if you are not redirected automatically
-        </a>
-      </div>
-    );
-  }
+  }, [mouseX, mouseY, rawPath]);
 
   if (is404) {
     return (
-      <div className="relative min-h-screen bg-white text-black flex flex-col items-center justify-center p-6 text-center font-mono selection:bg-black selection:text-white overflow-hidden">
-        {/* Subtle Grain Overlay */}
+      <div className="relative min-h-screen bg-white text-black flex flex-col items-center justify-center p-4 sm:p-12 selection:bg-black selection:text-white overflow-hidden">
+        {/* Subtle Grain / Zine Noise Texture Overlay */}
         <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.14] mix-blend-multiply">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <filter id="noiseFilter404">
@@ -135,33 +152,47 @@ export default function App() {
           </svg>
         </div>
 
-        <main className="relative z-10 flex flex-col items-center max-w-md space-y-6">
-          <div className="w-32 h-32 rounded-full overflow-hidden bg-white select-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] border-2 border-black">
-            <img
-              src="/assets/images/drunk%20ponies%20spinning.gif"
-              alt="Drunk Ponies"
-              className="w-full h-full object-cover"
-            />
-          </div>
-
-          <h1 className="text-4xl sm:text-6xl font-black tracking-tighter uppercase">
-            404
-          </h1>
-
-          <p className="text-sm sm:text-base text-gray-800 uppercase tracking-wider font-semibold">
-            Page Not Found
-          </p>
-
-          <p className="text-xs text-gray-500 max-w-xs">
-            The page you are looking for does not exist or has been moved.
-          </p>
-
-          <a
-            href="/"
-            className="inline-block text-xs sm:text-sm font-mono uppercase tracking-[0.2em] font-bold text-black border-2 border-black px-6 py-3 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none mt-4"
+        <main className="relative z-10 w-full max-w-4xl mx-auto flex flex-col items-center justify-center text-center space-y-8 sm:space-y-10">
+          {/* Back Button Link Above Logo */}
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="flex justify-center w-full"
           >
-            ← BACK TO HOME
-          </a>
+            <a
+              href="/"
+              className="inline-block text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            >
+              ← BACK TO HOME
+            </a>
+          </motion.div>
+
+          {/* Large Centered Circular Logo/PFP (No border, matching home page physics) */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            style={{ x: dx, y: dy }}
+            className="w-[60vw] h-[60vw] max-w-[280px] max-h-[280px] sm:w-64 sm:h-64 md:w-72 md:h-72 rounded-full overflow-hidden pointer-events-auto select-none mx-auto shrink-0"
+          >
+            <LogoImage className="w-full h-full" />
+          </motion.div>
+
+          {/* 404 Heading & Subtitle */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            className="space-y-2"
+          >
+            <h1 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter uppercase font-['Syne']">
+              404
+            </h1>
+            <p className="text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black">
+              PAGE NOT FOUND
+            </p>
+          </motion.div>
         </main>
       </div>
     );
@@ -211,13 +242,9 @@ export default function App() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           style={{ x: dx, y: dy }}
-          className="w-[78vw] h-[78vw] max-w-[384px] max-h-[384px] sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-full overflow-hidden flex items-center justify-center bg-white pointer-events-auto select-none mx-auto shrink-0"
+          className="w-[78vw] h-[78vw] max-w-[384px] max-h-[384px] sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-full overflow-hidden pointer-events-auto select-none mx-auto shrink-0"
         >
-          <img
-            src="/assets/images/drunk%20ponies%20spinning.gif"
-            alt="Drunk Ponies"
-            className="w-full h-full object-cover"
-          />
+          <LogoImage className="w-full h-full" />
         </motion.div>
 
         {/* Larger Social Icons Row */}
