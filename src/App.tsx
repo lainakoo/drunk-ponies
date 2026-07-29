@@ -8,6 +8,7 @@ import {
   faBandcamp,
 } from '@fortawesome/free-brands-svg-icons';
 import { faEnvelope, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+import { Analytics } from '@vercel/analytics/react';
 
 const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
   '/twitter': { url: 'https://twitter.com/drunkponies', name: 'Twitter' },
@@ -262,6 +263,7 @@ export default function App() {
           ))}
         </motion.div>
       </main>
+      <Analytics />
     </div>
   );
 }
