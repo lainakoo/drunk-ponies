@@ -6,7 +6,6 @@ import {
   faInstagram,
   faSoundcloud,
   faBandcamp,
-  faDiscord,
   faYoutube,
 } from '@fortawesome/free-brands-svg-icons';
 import { faEnvelope, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
@@ -21,9 +20,6 @@ const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
 
   '/youtube': { url: 'https://youtube.com/@drunkponies', name: 'YouTube' },
   '/yt': { url: 'https://youtube.com/@drunkponies', name: 'YouTube' },
-
-  '/discord': { url: 'https://discord.com/invite/J8QgpzWFah', name: 'Discord' },
-  '/dc': { url: 'https://discord.com/invite/J8QgpzWFah', name: 'Discord' },
 
   '/soundcloud': { url: 'https://soundcloud.com/drunkponies', name: 'SoundCloud' },
   '/sc': { url: 'https://soundcloud.com/drunkponies', name: 'SoundCloud' },
@@ -60,11 +56,6 @@ const SOCIALS = [
     name: 'YouTube',
     url: 'https://youtube.com/@drunkponies',
     icon: <FontAwesomeIcon icon={faYoutube} className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14" />,
-  },
-  {
-    name: 'Discord',
-    url: 'https://discord.com/invite/J8QgpzWFah',
-    icon: <FontAwesomeIcon icon={faDiscord} className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14" />,
   },
   {
     name: 'SoundCloud',
@@ -279,7 +270,7 @@ export default function App() {
               },
             },
           }}
-          className="grid grid-cols-4 sm:grid-cols-8 gap-3 sm:gap-6 md:gap-8 w-full max-w-xs sm:max-w-2xl md:max-w-4xl mx-auto place-items-center justify-center"
+          className="grid grid-cols-4 sm:grid-cols-7 gap-3 sm:gap-6 md:gap-8 w-full max-w-xs sm:max-w-2xl md:max-w-4xl mx-auto place-items-center justify-center"
         >
           {SOCIALS.map((social) => (
             <motion.a
