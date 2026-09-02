@@ -31,15 +31,161 @@ const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
   '/shop': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
   '/merch': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
 
-  '/apply': { url: 'https://forms.cloud.microsoft/r/ecq29PB0KM', name: 'Application' },
-  '/join': { url: 'https://forms.cloud.microsoft/r/ecq29PB0KM', name: 'Application' },
-  '/application': { url: 'https://forms.cloud.microsoft/r/ecq29PB0KM', name: 'Application' },
-  '/form': { url: 'https://forms.cloud.microsoft/r/ecq29PB0KM', name: 'Application' },
-
   '/email': { url: 'mailto:contact@drunkponies.com', name: 'Email' },
   '/contact': { url: 'mailto:contact@drunkponies.com', name: 'Email' },
   '/mail': { url: 'mailto:contact@drunkponies.com', name: 'Email' },
 };
+
+const APPLY_PATHS = ['/apply', '/join', '/application', '/form', '/submissions', '/submit'];
+const SUCCESS_PATHS = ['/success', '/submitted', '/thank-you', '/thanks', '/applied', '/submission-received', '/complete', '/done'];
+
+function SubmissionsEmbed() {
+  useEffect(() => {
+    document.title = 'drunk ponies submissions';
+    const script = document.createElement('script');
+    script.src = 'https://tally.so/widgets/embed.js';
+    script.async = true;
+    document.head.appendChild(script);
+
+    return () => {
+      if (document.head.contains(script)) {
+        document.head.removeChild(script);
+      }
+    };
+  }, []);
+
+  return (
+    <div className="fixed inset-0 w-full h-full bg-white overflow-hidden">
+      <iframe
+        data-tally-src="https://tally.so/r/dWykAq?transparentBackground=1"
+        src="https://tally.so/r/dWykAq?transparentBackground=1"
+        width="100%"
+        height="100%"
+        frameBorder="0"
+        marginHeight={0}
+        marginWidth={0}
+        title="drunk ponies submissions"
+        className="absolute inset-0 w-full h-full border-0"
+      />
+    </div>
+  );
+}
+
+function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
+  useEffect(() => {
+    document.title = 'drunk ponies - submission received';
+  }, []);
+
+  return (
+    <div className="relative min-h-screen bg-white text-black flex flex-col items-center justify-center p-4 sm:p-12 selection:bg-black selection:text-white overflow-hidden">
+      {/* Subtle Grain / Zine Noise Texture Overlay */}
+      <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.14] mix-blend-multiply">
+        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <filter id="noiseFilterSuccess">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#noiseFilterSuccess)" />
+        </svg>
+      </div>
+
+      <main className="relative z-10 w-full max-w-4xl mx-auto flex flex-col items-center justify-center text-center space-y-6 sm:space-y-8">
+        {/* Navigation Action Buttons Above Logo */}
+        <motion.div
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full"
+        >
+          <a
+            href="/"
+            className="inline-block text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+          >
+            ← BACK TO HOME
+          </a>
+          <a
+            href="https://shop.drunkponies.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+          >
+            STORE <FontAwesomeIcon icon={faShoppingCart} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </a>
+        </motion.div>
+
+        {/* Large Centered Circular Logo/PFP */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          style={{ x: dx, y: dy }}
+          className="w-[50vw] h-[50vw] max-w-[240px] max-h-[240px] sm:w-60 sm:h-60 md:w-68 md:h-68 rounded-full overflow-hidden pointer-events-auto select-none mx-auto shrink-0"
+        >
+          <LogoImage className="w-full h-full" />
+        </motion.div>
+
+        {/* Success Message Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+          className="space-y-3 max-w-xl mx-auto px-4"
+        >
+          <div className="inline-block bg-black text-white text-[10px] sm:text-xs font-mono uppercase tracking-[0.25em] font-bold px-3 py-1 mb-1">
+            SUBMISSION RECEIVED
+          </div>
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tighter uppercase font-['Syne'] leading-tight">
+            THANK YOU
+          </h1>
+          <p className="text-xs sm:text-sm md:text-base font-mono tracking-tight text-neutral-800 leading-relaxed">
+            Your application has been successfully submitted. We review all submissions carefully and will reach out if it's a match.
+          </p>
+        </motion.div>
+
+        {/* Social Icons Row */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={{
+            hidden: { opacity: 0 },
+            visible: {
+              opacity: 1,
+              transition: {
+                delayChildren: 0.25,
+                staggerChildren: 0.06,
+              },
+            },
+          }}
+          className="grid grid-cols-4 sm:grid-cols-7 gap-3 sm:gap-6 md:gap-8 w-full max-w-xs sm:max-w-2xl md:max-w-4xl mx-auto place-items-center justify-center pt-2"
+        >
+          {SOCIALS.map((social) => (
+            <motion.a
+              key={social.name}
+              href={social.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={social.name}
+              aria-label={social.name}
+              variants={{
+                hidden: { opacity: 0, scale: 0.8, y: 8 },
+                visible: {
+                  opacity: 1,
+                  scale: 1,
+                  y: 0,
+                  transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+                },
+              }}
+              whileHover={{ scale: 1.15 }}
+              whileTap={{ scale: 0.95 }}
+              className="text-black hover:opacity-50 transition-colors duration-200 p-2 focus:outline-none flex items-center justify-center"
+            >
+              {social.icon}
+            </motion.a>
+          ))}
+        </motion.div>
+      </main>
+    </div>
+  );
+}
 
 const SOCIALS = [
   {
@@ -113,6 +259,12 @@ function LogoImage({ className = "" }: { className?: string }) {
 
 export default function App() {
   const [is404, setIs404] = useState<boolean>(false);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const springConfig = { damping: 25, stiffness: 150 };
+  const dx = useSpring(mouseX, springConfig);
+  const dy = useSpring(mouseY, springConfig);
 
   // Instant redirect check before React render loop
   const rawPath = typeof window !== 'undefined' ? window.location.pathname.toLowerCase().replace(/\/+$/, '') : '';
@@ -124,15 +276,16 @@ export default function App() {
     }
   }
 
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
+  if (rawPath && APPLY_PATHS.includes(rawPath)) {
+    return <SubmissionsEmbed />;
+  }
 
-  const springConfig = { damping: 25, stiffness: 150 };
-  const dx = useSpring(mouseX, springConfig);
-  const dy = useSpring(mouseY, springConfig);
+  if (rawPath && SUCCESS_PATHS.includes(rawPath)) {
+    return <SubmittedPage dx={dx} dy={dy} />;
+  }
 
   useEffect(() => {
-    if (rawPath && rawPath !== '' && !REDIRECT_MAP[rawPath]) {
+    if (rawPath && rawPath !== '' && !REDIRECT_MAP[rawPath] && !APPLY_PATHS.includes(rawPath) && !SUCCESS_PATHS.includes(rawPath)) {
       setIs404(true);
     }
 
@@ -228,9 +381,7 @@ export default function App() {
           className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full"
         >
           <a
-            href="https://forms.cloud.microsoft/r/ecq29PB0KM"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/apply"
             className="inline-block text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
           >
             APPLY TO JOIN →

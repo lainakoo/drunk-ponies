@@ -14,10 +14,6 @@
     { "source": "/store", "destination": "https://shop.drunkponies.com", "permanent": true },
     { "source": "/shop", "destination": "https://shop.drunkponies.com", "permanent": true },
     { "source": "/merch", "destination": "https://shop.drunkponies.com", "permanent": true },
-    { "source": "/apply", "destination": "https://forms.cloud.microsoft/r/ecq29PB0KM", "permanent": true },
-    { "source": "/join", "destination": "https://forms.cloud.microsoft/r/ecq29PB0KM", "permanent": true },
-    { "source": "/application", "destination": "https://forms.cloud.microsoft/r/ecq29PB0KM", "permanent": true },
-    { "source": "/form", "destination": "https://forms.cloud.microsoft/r/ecq29PB0KM", "permanent": true },
     { "source": "/email", "destination": "mailto:contact@drunkponies.com", "permanent": true },
     { "source": "/contact", "destination": "mailto:contact@drunkponies.com", "permanent": true },
     { "source": "/mail", "destination": "mailto:contact@drunkponies.com", "permanent": true }
