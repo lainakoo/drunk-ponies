@@ -8,7 +8,7 @@ import {
   faBandcamp,
   faYoutube,
 } from '@fortawesome/free-brands-svg-icons';
-import { faEnvelope, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+import { faEnvelope, faShoppingCart, faNewspaper } from '@fortawesome/free-solid-svg-icons';
 
 const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
   '/twitter': { url: 'https://twitter.com/drunkponies', name: 'Twitter' },
@@ -26,6 +26,9 @@ const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
 
   '/bandcamp': { url: 'https://drunkponies.bandcamp.com', name: 'Bandcamp' },
   '/bc': { url: 'https://drunkponies.bandcamp.com', name: 'Bandcamp' },
+
+  '/news': { url: 'https://news.drunkponies.com/', name: 'Newsletter' },
+  '/newsletter': { url: 'https://news.drunkponies.com/', name: 'Newsletter' },
 
   '/store': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
   '/shop': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
@@ -103,6 +106,14 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
             ← BACK TO HOME
           </a>
           <a
+            href="https://news.drunkponies.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+          >
+            NEWSLETTER <FontAwesomeIcon icon={faNewspaper} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </a>
+          <a
             href="https://shop.drunkponies.com"
             target="_blank"
             rel="noopener noreferrer"
@@ -155,7 +166,7 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
               },
             },
           }}
-          className="grid grid-cols-4 sm:grid-cols-7 gap-3 sm:gap-6 md:gap-8 w-full max-w-xs sm:max-w-2xl md:max-w-4xl mx-auto place-items-center justify-center pt-2"
+          className="grid grid-cols-4 sm:grid-cols-8 gap-3 sm:gap-6 md:gap-8 w-full max-w-xs sm:max-w-2xl md:max-w-4xl mx-auto place-items-center justify-center pt-2"
         >
           {SOCIALS.map((social) => (
             <motion.a
@@ -212,6 +223,11 @@ const SOCIALS = [
     name: 'Bandcamp',
     url: 'https://drunkponies.bandcamp.com',
     icon: <FontAwesomeIcon icon={faBandcamp} className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14" />,
+  },
+  {
+    name: 'Newsletter',
+    url: 'https://news.drunkponies.com/',
+    icon: <FontAwesomeIcon icon={faNewspaper} className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14" />,
   },
   {
     name: 'Store',
@@ -387,6 +403,14 @@ export default function App() {
             APPLY TO JOIN →
           </a>
           <a
+            href="https://news.drunkponies.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+          >
+            NEWSLETTER <FontAwesomeIcon icon={faNewspaper} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </a>
+          <a
             href="https://shop.drunkponies.com"
             target="_blank"
             rel="noopener noreferrer"
@@ -421,7 +445,7 @@ export default function App() {
               },
             },
           }}
-          className="grid grid-cols-4 sm:grid-cols-7 gap-3 sm:gap-6 md:gap-8 w-full max-w-xs sm:max-w-2xl md:max-w-4xl mx-auto place-items-center justify-center"
+          className="grid grid-cols-4 sm:grid-cols-8 gap-3 sm:gap-6 md:gap-8 w-full max-w-xs sm:max-w-2xl md:max-w-4xl mx-auto place-items-center justify-center"
         >
           {SOCIALS.map((social) => (
             <motion.a

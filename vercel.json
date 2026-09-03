@@ -11,6 +11,8 @@
     { "source": "/sc", "destination": "https://soundcloud.com/drunkponies", "permanent": true },
     { "source": "/bandcamp", "destination": "https://drunkponies.bandcamp.com", "permanent": true },
     { "source": "/bc", "destination": "https://drunkponies.bandcamp.com", "permanent": true },
+    { "source": "/news", "destination": "https://news.drunkponies.com/", "permanent": true },
+    { "source": "/newsletter", "destination": "https://news.drunkponies.com/", "permanent": true },
     { "source": "/store", "destination": "https://shop.drunkponies.com", "permanent": true },
     { "source": "/shop", "destination": "https://shop.drunkponies.com", "permanent": true },
     { "source": "/merch", "destination": "https://shop.drunkponies.com", "permanent": true },
