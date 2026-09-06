@@ -42,9 +42,85 @@ const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
 const APPLY_PATHS = ['/apply', '/join', '/application', '/form', '/submissions', '/submit'];
 const SUCCESS_PATHS = ['/success', '/submitted', '/thank-you', '/thanks', '/applied', '/submission-received', '/complete', '/done'];
 
+interface PageSEOConfig {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  noindex?: boolean;
+}
+
+function updatePageSEO({
+  title,
+  description,
+  canonicalPath,
+  ogTitle,
+  ogDescription,
+  noindex = false,
+}: PageSEOConfig) {
+  if (typeof document === 'undefined') return;
+
+  document.title = title;
+
+  const baseUrl = 'https://drunkponies.com';
+  const cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+  const canonicalUrl = `${baseUrl}${cleanPath === '/' ? '/' : cleanPath}`;
+  const imageUrl = `${baseUrl}/assets/images/drunk%20ponies%20spinning.gif`;
+
+  const setMeta = (attr: string, value: string, content: string) => {
+    let el = document.querySelector(`meta[${attr}="${value}"]`);
+    if (!el) {
+      el = document.createElement('meta');
+      el.setAttribute(attr, value);
+      document.head.appendChild(el);
+    }
+    el.setAttribute('content', content);
+  };
+
+  const setLink = (rel: string, href: string) => {
+    let el = document.querySelector(`link[rel="${rel}"]`);
+    if (!el) {
+      el = document.createElement('link');
+      el.setAttribute(rel, rel);
+      document.head.appendChild(el);
+    }
+    el.setAttribute('href', href);
+  };
+
+  setMeta('name', 'description', description);
+  setMeta('name', 'robots', noindex ? 'noindex, follow' : 'index, follow');
+  setLink('canonical', canonicalUrl);
+
+  const displayOgTitle = ogTitle || title;
+  const displayOgDescription = ogDescription || description;
+
+  setMeta('property', 'og:title', displayOgTitle);
+  setMeta('property', 'og:description', displayOgDescription);
+  setMeta('property', 'og:url', canonicalUrl);
+  setMeta('property', 'og:type', 'website');
+  setMeta('property', 'og:site_name', 'Drunk Ponies');
+  setMeta('property', 'og:image', imageUrl);
+  setMeta('property', 'og:image:secure_url', imageUrl);
+  setMeta('property', 'og:image:alt', 'Drunk Ponies spinning logo');
+
+  setMeta('name', 'twitter:title', displayOgTitle);
+  setMeta('name', 'twitter:description', displayOgDescription);
+  setMeta('name', 'twitter:url', canonicalUrl);
+  setMeta('name', 'twitter:image', imageUrl);
+  setMeta('name', 'twitter:image:alt', 'Drunk Ponies spinning logo');
+}
+
 function SubmissionsEmbed() {
   useEffect(() => {
-    document.title = 'drunk ponies submissions';
+    updatePageSEO({
+      title: 'drunk ponies submissions',
+      description: 'Submit your application to join drunk ponies. Official artist and collaborator submissions form.',
+      canonicalPath: '/apply',
+      ogTitle: 'drunk ponies submissions',
+      ogDescription: 'Submit your application to join drunk ponies. Official artist and collaborator submissions form.',
+    });
+
     const script = document.createElement('script');
     script.src = 'https://tally.so/widgets/embed.js';
     script.async = true;
@@ -76,7 +152,14 @@ function SubmissionsEmbed() {
 
 function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
   useEffect(() => {
-    document.title = 'drunk ponies - submission received';
+    updatePageSEO({
+      title: 'drunk ponies - submission received',
+      description: 'Your application to drunk ponies has been submitted successfully. We review all submissions carefully.',
+      canonicalPath: '/success',
+      ogTitle: 'drunk ponies - submission received',
+      ogDescription: 'Your application to drunk ponies has been submitted successfully. We review all submissions carefully.',
+      noindex: true,
+    });
   }, []);
 
   return (
@@ -303,6 +386,22 @@ export default function App() {
   useEffect(() => {
     if (rawPath && rawPath !== '' && !REDIRECT_MAP[rawPath] && !APPLY_PATHS.includes(rawPath) && !SUCCESS_PATHS.includes(rawPath)) {
       setIs404(true);
+      updatePageSEO({
+        title: '404 - page not found | drunk ponies',
+        description: 'The requested page could not be found on drunk ponies.',
+        canonicalPath: window.location.pathname,
+        ogTitle: '404 - page not found | drunk ponies',
+        ogDescription: 'The requested page could not be found on drunk ponies.',
+        noindex: true,
+      });
+    } else if (!rawPath || rawPath === '') {
+      updatePageSEO({
+        title: 'Drunk Ponies',
+        description: 'Official landing page for Drunk Ponies label with music, merch, newsletter, and submissions.',
+        canonicalPath: '/',
+        ogTitle: 'Drunk Ponies',
+        ogDescription: 'Official landing page for Drunk Ponies label with music, merch, newsletter, and submissions.',
+      });
     }
 
     const handleMouseMove = (e: MouseEvent) => {
