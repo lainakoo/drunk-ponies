@@ -9,14 +9,15 @@ import {
   faYoutube,
 } from '@fortawesome/free-brands-svg-icons';
 import { faEnvelope, faShoppingCart, faNewspaper } from '@fortawesome/free-solid-svg-icons';
+import { EmailModal } from './components/EmailModal';
 
 const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
   '/twitter': { url: 'https://twitter.com/drunkponies', name: 'Twitter' },
   '/x': { url: 'https://twitter.com/drunkponies', name: 'Twitter' },
 
-  '/instagram': { url: 'https://www.instagram.com/drunkponiesmg', name: 'Instagram' },
-  '/ig': { url: 'https://www.instagram.com/drunkponiesmg', name: 'Instagram' },
-  '/insta': { url: 'https://www.instagram.com/drunkponiesmg', name: 'Instagram' },
+  '/instagram': { url: 'https://www.instagram.com/forthedrunkest', name: 'Instagram' },
+  '/ig': { url: 'https://www.instagram.com/forthedrunkest', name: 'Instagram' },
+  '/insta': { url: 'https://www.instagram.com/forthedrunkest', name: 'Instagram' },
 
   '/youtube': { url: 'https://youtube.com/@drunkponies', name: 'YouTube' },
   '/yt': { url: 'https://youtube.com/@drunkponies', name: 'YouTube' },
@@ -150,7 +151,32 @@ function SubmissionsEmbed() {
   );
 }
 
+const getSocialHoverAnimation = (index: number) => ({
+  scale: 1.18,
+  y: -6,
+  rotate: index % 2 === 0 ? 7 : -7,
+  transition: {
+    type: 'spring',
+    stiffness: 420,
+    damping: 11,
+    mass: 0.7,
+  },
+});
+
+const SOCIAL_TAP_ANIMATION = {
+  scale: 0.92,
+  y: 0,
+  rotate: 0,
+  transition: {
+    type: 'spring',
+    stiffness: 500,
+    damping: 18,
+  },
+};
+
 function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+
   useEffect(() => {
     updatePageSEO({
       title: 'drunk ponies - submission received',
@@ -163,7 +189,12 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-white text-black flex flex-col items-center justify-center p-4 sm:p-12 selection:bg-black selection:text-white overflow-hidden">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      className="relative min-h-screen bg-white text-black flex flex-col items-center justify-center p-4 sm:p-12 selection:bg-black selection:text-white overflow-hidden font-['Arial',sans-serif] lowercase"
+    >
       {/* Subtle Grain / Zine Noise Texture Overlay */}
       <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.14] mix-blend-multiply">
         <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -174,35 +205,40 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
         </svg>
       </div>
 
-      <main className="relative z-10 w-full max-w-4xl mx-auto flex flex-col items-center justify-center text-center space-y-6 sm:space-y-8">
+      <motion.main
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center justify-center text-center space-y-6 sm:space-y-8 font-['Arial',sans-serif] lowercase text-black"
+      >
         {/* Navigation Action Buttons Above Logo */}
         <motion.div
-          initial={{ opacity: 0, y: -12 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full"
+          className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 w-full"
         >
           <a
             href="/"
-            className="inline-block text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            className="inline-block text-xs sm:text-sm font-normal text-black border border-black px-4 py-2 hover:bg-black hover:text-white transition-all duration-200"
           >
-            ← BACK TO HOME
+            ← back to home
           </a>
           <a
             href="https://news.drunkponies.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            className="inline-block text-xs sm:text-sm font-normal text-black border border-black px-4 py-2 hover:bg-black hover:text-white transition-all duration-200"
           >
-            NEWSLETTER <FontAwesomeIcon icon={faNewspaper} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            newsletter
           </a>
           <a
             href="https://shop.drunkponies.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            className="inline-block text-xs sm:text-sm font-normal text-black border border-black px-4 py-2 hover:bg-black hover:text-white transition-all duration-200"
           >
-            STORE <FontAwesomeIcon icon={faShoppingCart} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            store
           </a>
         </motion.div>
 
@@ -219,19 +255,19 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
 
         {/* Success Message Header */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-3 max-w-xl mx-auto px-4"
+          className="space-y-2 max-w-md mx-auto px-4"
         >
-          <div className="inline-block bg-black text-white text-[10px] sm:text-xs font-mono uppercase tracking-[0.25em] font-bold px-3 py-1 mb-1">
-            SUBMISSION RECEIVED
+          <div className="inline-block border border-black text-black text-[11px] font-normal px-2.5 py-0.5 mb-1">
+            submission received
           </div>
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tighter uppercase font-['Syne'] leading-tight">
-            THANK YOU
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-normal tracking-tight">
+            thank you
           </h1>
-          <p className="text-xs sm:text-sm md:text-base font-mono tracking-tight text-neutral-800 leading-relaxed">
-            Your application has been successfully submitted. We review all submissions carefully and will reach out if it's a match.
+          <p className="text-xs sm:text-sm font-normal text-black leading-relaxed">
+            your application has been successfully submitted. we review all submissions carefully and will reach out if it's a match.
           </p>
         </motion.div>
 
@@ -251,33 +287,65 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
           }}
           className="grid grid-cols-4 sm:grid-cols-8 gap-3 sm:gap-6 md:gap-8 w-full max-w-xs sm:max-w-2xl md:max-w-4xl mx-auto place-items-center justify-center pt-2"
         >
-          {SOCIALS.map((social) => (
-            <motion.a
-              key={social.name}
-              href={social.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={social.name}
-              aria-label={social.name}
-              variants={{
-                hidden: { opacity: 0, scale: 0.8, y: 8 },
-                visible: {
-                  opacity: 1,
-                  scale: 1,
-                  y: 0,
-                  transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
-                },
-              }}
-              whileHover={{ scale: 1.15 }}
-              whileTap={{ scale: 0.95 }}
-              className="text-black hover:opacity-50 transition-colors duration-200 p-2 focus:outline-none flex items-center justify-center"
-            >
-              {social.icon}
-            </motion.a>
-          ))}
+          {SOCIALS.map((social, index) =>
+            social.name === 'Email' ? (
+              <motion.button
+                key={social.name}
+                type="button"
+                id="submitted-email-btn"
+                onClick={() => setIsEmailModalOpen(true)}
+                title="email us"
+                aria-label="email us"
+                variants={{
+                  hidden: { opacity: 0, scale: 0.8, y: 8 },
+                  visible: {
+                    opacity: 1,
+                    scale: 1,
+                    y: 0,
+                    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+                  },
+                }}
+                whileHover={getSocialHoverAnimation(index)}
+                whileTap={SOCIAL_TAP_ANIMATION}
+                className="text-black hover:opacity-50 transition-colors duration-200 p-2 focus:outline-none flex items-center justify-center cursor-pointer origin-center"
+              >
+                {social.icon}
+              </motion.button>
+            ) : (
+              <motion.a
+                key={social.name}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={social.name.toLowerCase()}
+                aria-label={social.name.toLowerCase()}
+                variants={{
+                  hidden: { opacity: 0, scale: 0.8, y: 8 },
+                  visible: {
+                    opacity: 1,
+                    scale: 1,
+                    y: 0,
+                    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+                  },
+                }}
+                whileHover={getSocialHoverAnimation(index)}
+                whileTap={SOCIAL_TAP_ANIMATION}
+                className="text-black hover:opacity-50 transition-colors duration-200 p-2 focus:outline-none flex items-center justify-center origin-center"
+              >
+                {social.icon}
+              </motion.a>
+            )
+          )}
         </motion.div>
-      </main>
-    </div>
+      </motion.main>
+
+      {/* Email Modal Popup */}
+      <EmailModal
+        isOpen={isEmailModalOpen}
+        onClose={() => setIsEmailModalOpen(false)}
+        email="contact@drunkponies.com"
+      />
+    </motion.div>
   );
 }
 
@@ -289,7 +357,7 @@ const SOCIALS = [
   },
   {
     name: 'Instagram',
-    url: 'https://www.instagram.com/drunkponiesmg',
+    url: 'https://www.instagram.com/forthedrunkest',
     icon: <FontAwesomeIcon icon={faInstagram} className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14" />,
   },
   {
@@ -357,6 +425,7 @@ function LogoImage({ className = "" }: { className?: string }) {
 }
 
 export default function App() {
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState<boolean>(false);
   const [is404, setIs404] = useState<boolean>(false);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -396,11 +465,11 @@ export default function App() {
       });
     } else if (!rawPath || rawPath === '') {
       updatePageSEO({
-        title: 'Drunk Ponies',
-        description: 'Official landing page for Drunk Ponies label with music, merch, newsletter, and submissions.',
+        title: 'drunk ponies',
+        description: 'new design work in progress, check back later!',
         canonicalPath: '/',
-        ogTitle: 'Drunk Ponies',
-        ogDescription: 'Official landing page for Drunk Ponies label with music, merch, newsletter, and submissions.',
+        ogTitle: 'drunk ponies',
+        ogDescription: 'new design work in progress, check back later!',
       });
     }
 
@@ -418,7 +487,7 @@ export default function App() {
 
   if (is404) {
     return (
-      <div className="relative min-h-screen bg-white text-black flex flex-col items-center justify-center p-4 sm:p-12 selection:bg-black selection:text-white overflow-hidden">
+      <div className="relative min-h-screen bg-white text-black flex flex-col items-center justify-center p-4 sm:p-12 selection:bg-black selection:text-white overflow-hidden font-['Arial',sans-serif] lowercase">
         {/* Subtle Grain / Zine Noise Texture Overlay */}
         <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.14] mix-blend-multiply">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -429,45 +498,45 @@ export default function App() {
           </svg>
         </div>
 
-        <main className="relative z-10 w-full max-w-4xl mx-auto flex flex-col items-center justify-center text-center space-y-8 sm:space-y-10">
+        <main className="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center justify-center text-center space-y-6 sm:space-y-8 font-['Arial',sans-serif] lowercase text-black">
           {/* Back Button Link Above Logo */}
           <motion.div
-            initial={{ opacity: 0, y: -12 }}
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             className="flex justify-center w-full"
           >
             <a
               href="/"
-              className="inline-block text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+              className="inline-block text-xs sm:text-sm font-normal text-black border border-black px-4 py-2 hover:bg-black hover:text-white transition-all duration-200"
             >
-              ← BACK TO HOME
+              ← back to home
             </a>
           </motion.div>
 
-          {/* Large Centered Circular Logo/PFP (No border, matching home page physics) */}
+          {/* Large Centered Circular Logo/PFP */}
           <motion.div
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             style={{ x: dx, y: dy }}
-            className="w-[60vw] h-[60vw] max-w-[280px] max-h-[280px] sm:w-64 sm:h-64 md:w-72 md:h-72 rounded-full overflow-hidden pointer-events-auto select-none mx-auto shrink-0"
+            className="w-[50vw] h-[50vw] max-w-[240px] max-h-[240px] sm:w-60 sm:h-60 md:w-68 md:h-68 rounded-full overflow-hidden pointer-events-auto select-none mx-auto shrink-0"
           >
             <LogoImage className="w-full h-full" />
           </motion.div>
 
           {/* 404 Heading & Subtitle */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="space-y-2"
+            className="space-y-1"
           >
-            <h1 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter uppercase font-['Syne']">
+            <h1 className="text-4xl sm:text-6xl font-normal">
               404
             </h1>
-            <p className="text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black">
-              PAGE NOT FOUND
+            <p className="text-xs sm:text-sm font-normal text-black">
+              page not found
             </p>
           </motion.div>
         </main>
@@ -476,7 +545,12 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-screen bg-white text-black flex flex-col items-center justify-center p-4 sm:p-12 selection:bg-black selection:text-white overflow-hidden">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      className="relative min-h-screen bg-white text-black flex flex-col items-center justify-center p-4 sm:p-12 selection:bg-black selection:text-white overflow-hidden font-['Arial',sans-serif] lowercase"
+    >
       {/* Subtle Grain / Zine Noise Texture Overlay */}
       <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.14] mix-blend-multiply">
         <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -487,35 +561,40 @@ export default function App() {
         </svg>
       </div>
 
-      <main className="relative z-10 w-full max-w-4xl mx-auto flex flex-col items-center justify-center text-center space-y-8 sm:space-y-12">
+      <motion.main
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center justify-center text-center space-y-6 sm:space-y-8 font-['Arial',sans-serif] lowercase text-black"
+      >
         {/* Action Links Above Logo */}
         <motion.div
-          initial={{ opacity: 0, y: -12 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full"
+          className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 w-full"
         >
           <a
             href="/apply"
-            className="inline-block text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            className="inline-block text-xs sm:text-sm font-normal text-black border border-black px-4 py-2 hover:bg-black hover:text-white transition-all duration-200"
           >
-            APPLY TO JOIN →
+            applications
           </a>
           <a
             href="https://news.drunkponies.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            className="inline-block text-xs sm:text-sm font-normal text-black border border-black px-4 py-2 hover:bg-black hover:text-white transition-all duration-200"
           >
-            NEWSLETTER <FontAwesomeIcon icon={faNewspaper} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            newsletter
           </a>
           <a
             href="https://shop.drunkponies.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm md:text-base font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] font-bold text-black border-2 border-black px-5 py-2.5 sm:px-6 hover:bg-black hover:text-white transition-all duration-200 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            className="inline-block text-xs sm:text-sm font-normal text-black border border-black px-4 py-2 hover:bg-black hover:text-white transition-all duration-200"
           >
-            STORE <FontAwesomeIcon icon={faShoppingCart} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            store
           </a>
         </motion.div>
 
@@ -525,10 +604,20 @@ export default function App() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           style={{ x: dx, y: dy }}
-          className="w-[78vw] h-[78vw] max-w-[384px] max-h-[384px] sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-full overflow-hidden pointer-events-auto select-none mx-auto shrink-0"
+          className="w-[65vw] h-[65vw] max-w-[320px] max-h-[320px] sm:w-72 sm:h-72 md:w-80 md:h-80 rounded-full overflow-hidden pointer-events-auto select-none mx-auto shrink-0"
         >
           <LogoImage className="w-full h-full" />
         </motion.div>
+
+        {/* Work in progress placeholder text */}
+        <motion.p
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+          className="text-sm sm:text-base md:text-lg font-normal text-black max-w-md mx-auto px-4 leading-relaxed"
+        >
+          new design work in progress, check back later!
+        </motion.p>
 
         {/* Larger Social Icons Row */}
         <motion.div
@@ -546,32 +635,64 @@ export default function App() {
           }}
           className="grid grid-cols-4 sm:grid-cols-8 gap-3 sm:gap-6 md:gap-8 w-full max-w-xs sm:max-w-2xl md:max-w-4xl mx-auto place-items-center justify-center"
         >
-          {SOCIALS.map((social) => (
-            <motion.a
-              key={social.name}
-              href={social.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={social.name}
-              aria-label={social.name}
-              variants={{
-                hidden: { opacity: 0, scale: 0.8, y: 8 },
-                visible: {
-                  opacity: 1,
-                  scale: 1,
-                  y: 0,
-                  transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
-                },
-              }}
-              whileHover={{ scale: 1.15 }}
-              whileTap={{ scale: 0.95 }}
-              className="text-black hover:opacity-50 transition-colors duration-200 p-2 focus:outline-none flex items-center justify-center"
-            >
-              {social.icon}
-            </motion.a>
-          ))}
+          {SOCIALS.map((social, index) =>
+            social.name === 'Email' ? (
+              <motion.button
+                key={social.name}
+                type="button"
+                id="home-email-btn"
+                onClick={() => setIsEmailModalOpen(true)}
+                title="email us"
+                aria-label="email us"
+                variants={{
+                  hidden: { opacity: 0, scale: 0.8, y: 8 },
+                  visible: {
+                    opacity: 1,
+                    scale: 1,
+                    y: 0,
+                    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+                  },
+                }}
+                whileHover={getSocialHoverAnimation(index)}
+                whileTap={SOCIAL_TAP_ANIMATION}
+                className="text-black hover:opacity-50 transition-colors duration-200 p-2 focus:outline-none flex items-center justify-center cursor-pointer origin-center"
+              >
+                {social.icon}
+              </motion.button>
+            ) : (
+              <motion.a
+                key={social.name}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={social.name.toLowerCase()}
+                aria-label={social.name.toLowerCase()}
+                variants={{
+                  hidden: { opacity: 0, scale: 0.8, y: 8 },
+                  visible: {
+                    opacity: 1,
+                    scale: 1,
+                    y: 0,
+                    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+                  },
+                }}
+                whileHover={getSocialHoverAnimation(index)}
+                whileTap={SOCIAL_TAP_ANIMATION}
+                className="text-black hover:opacity-50 transition-colors duration-200 p-2 focus:outline-none flex items-center justify-center origin-center"
+              >
+                {social.icon}
+              </motion.a>
+            )
+          )}
         </motion.div>
-      </main>
-    </div>
+      </motion.main>
+
+      {/* Email Modal Popup */}
+      <EmailModal
+        isOpen={isEmailModalOpen}
+        onClose={() => setIsEmailModalOpen(false)}
+        email="contact@drunkponies.com"
+      />
+    </motion.div>
   );
 }
