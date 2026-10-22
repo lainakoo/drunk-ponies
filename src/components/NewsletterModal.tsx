@@ -1,15 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Mail, ExternalLink } from 'lucide-react';
+import { X, ExternalLink } from 'lucide-react';
 
 interface NewsletterModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+const BEEHIIV_FORM_ID = '163ff4be-678a-4981-86bd-4cbf435aa80a';
+const BEEHIIV_IFRAME_SRC = `https://subscribe-forms.beehiiv.com/v3/forms/${BEEHIIV_FORM_ID}?layout=slim`;
+
 export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClose }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [iframeHeight, setIframeHeight] = useState<number>(76);
 
   // Close on Escape key press
   useEffect(() => {
@@ -29,47 +33,59 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
+      setIsLoading(true);
     } else {
       document.body.style.overflow = '';
-      setIsLoading(true);
     }
     return () => {
       document.body.style.overflow = '';
     };
   }, [isOpen]);
 
-  // Mount Beehiiv embed script when modal opens
+  // Listen to Beehiiv iframe resize and message events
   useEffect(() => {
-    if (!isOpen) return;
-
-    const container = containerRef.current;
-    if (!container) return;
-
-    container.innerHTML = '';
-
-    const script = document.createElement('script');
-    script.src = 'https://subscribe-forms.beehiiv.com/v3/loader.js';
-    script.async = true;
-    script.setAttribute('data-beehiiv-form', '0b166480-8837-41f6-9e85-6f71a3b03ad2');
-
-    script.onload = () => {
-      setTimeout(() => setIsLoading(false), 400);
-    };
-
-    container.appendChild(script);
-
-    // Fallback timer in case script load doesn't trigger onLoad callback
-    const fallbackTimer = setTimeout(() => {
-      setIsLoading(false);
-    }, 2500);
-
-    return () => {
-      clearTimeout(fallbackTimer);
-      if (container) {
-        container.innerHTML = '';
+    const handleMessage = (e: MessageEvent) => {
+      if (
+        typeof e.origin === 'string' &&
+        (e.origin === 'https://subscribe-forms.beehiiv.com' ||
+          e.origin.includes('beehiiv.com'))
+      ) {
+        const data = e.data;
+        if (data?.type === 'beehiiv:styles') {
+          if (data.payload?.height) {
+            const h = parseInt(data.payload.height, 10);
+            if (!isNaN(h) && h > 0) {
+              setIframeHeight(h);
+            }
+          }
+          setIsLoading(false);
+        } else if (data?.type === 'beehiiv:child-loaded') {
+          setIsLoading(false);
+          if (iframeRef.current?.contentWindow) {
+            iframeRef.current.contentWindow.postMessage(
+              { type: 'beehiiv:parent-loaded', payload: { handlesRedirect: true } },
+              '*'
+            );
+          }
+        }
       }
     };
-  }, [isOpen]);
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+
+  // Ensure Beehiiv loader script is also present for attribution/tracking
+  useEffect(() => {
+    const existing = document.querySelector(`script[data-beehiiv-form="${BEEHIIV_FORM_ID}"]`);
+    if (!existing) {
+      const script = document.createElement('script');
+      script.src = 'https://subscribe-forms.beehiiv.com/v3/loader.js';
+      script.async = true;
+      script.setAttribute('data-beehiiv-form', BEEHIIV_FORM_ID);
+      document.head.appendChild(script);
+    }
+  }, []);
 
   return (
     <AnimatePresence>
@@ -118,25 +134,34 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
               </p>
             </div>
 
-            {/* Skeleton placeholder while Beehiiv form loads */}
-            {isLoading && (
-              <div
-                aria-hidden="true"
-                className="py-4 space-y-3 animate-pulse border-t border-black/10 mt-2"
-              >
-                <div className="h-3 w-32 bg-neutral-200" />
-                <div className="h-11 w-full border border-black/10 bg-neutral-50" />
-                <div className="h-9 w-28 bg-neutral-200 border border-black/20" />
-              </div>
-            )}
+            {/* Embed Container with Skeleton Loading State */}
+            <div className="relative w-full my-3 min-h-[76px] flex flex-col justify-center">
+              {isLoading && (
+                <div
+                  aria-hidden="true"
+                  className="w-full py-3 px-3 space-y-2 animate-pulse border border-black/10 bg-neutral-50"
+                >
+                  <div className="flex gap-2">
+                    <div className="h-11 flex-1 bg-neutral-200 border border-black/10" />
+                    <div className="h-11 w-24 bg-neutral-900" />
+                  </div>
+                </div>
+              )}
 
-            {/* Embed Container for Beehiiv Script */}
-            <div
-              ref={containerRef}
-              className={`min-h-[160px] w-full transition-opacity duration-300 ${
-                isLoading ? 'opacity-0 h-0 overflow-hidden min-h-0' : 'opacity-100'
-              }`}
-            />
+              <iframe
+                ref={iframeRef}
+                src={BEEHIIV_IFRAME_SRC}
+                title="subscribe to drunk ponies newsletter"
+                scrolling="no"
+                className={`w-full border-0 transition-opacity duration-200 block ${
+                  isLoading ? 'opacity-0 absolute inset-0 pointer-events-none' : 'opacity-100 relative'
+                }`}
+                style={{ height: `${iframeHeight}px`, minHeight: '64px' }}
+                onLoad={() => {
+                  setTimeout(() => setIsLoading(false), 150);
+                }}
+              />
+            </div>
 
             {/* Fallback external link */}
             <div className="mt-5 pt-3 border-t border-black/10 flex items-center justify-between text-[11px] text-neutral-500">
