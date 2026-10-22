@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, ExternalLink, Check } from 'lucide-react';
+import { X, ExternalLink, Check, AlertCircle } from 'lucide-react';
 
 interface NewsletterModalProps {
   isOpen: boolean;
@@ -11,10 +11,11 @@ const BEEHIIV_FORM_ID = '163ff4be-678a-4981-86bd-4cbf435aa80a';
 const PUBLICATION_URL = 'https://news.drunkponies.com/';
 
 export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClose }) => {
-  const [email, setEmail] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [iframeHeight, setIframeHeight] = useState<string>('64px');
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [showFallbackNotice, setShowFallbackNotice] = useState<boolean>(false);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   // Close on Escape key press
   useEffect(() => {
@@ -30,52 +31,123 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Prevent background scrolling and focus input when modal is open
+  // Prevent background scrolling and reset state when opening
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
-      // Auto focus email input on open
-      const timer = setTimeout(() => {
-        inputRef.current?.focus();
-      }, 100);
+      setIsLoaded(false);
+      setIsSubmitted(false);
+      setShowFallbackNotice(false);
+      setIframeHeight('64px');
+
+      // Fallback timer: if third-party privacy extensions or ad-blockers block beehiiv.com
+      const fallbackTimer = setTimeout(() => {
+        setIsLoaded((loaded) => {
+          if (!loaded) {
+            setShowFallbackNotice(true);
+            return true;
+          }
+          return loaded;
+        });
+      }, 3500);
+
       return () => {
-        clearTimeout(timer);
+        clearTimeout(fallbackTimer);
         document.body.style.overflow = '';
       };
     } else {
       document.body.style.overflow = '';
-      // Reset submission state when modal closes
-      setIsSubmitting(false);
     }
     return () => {
       document.body.style.overflow = '';
     };
   }, [isOpen]);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    if (!email || !email.includes('@')) {
-      e.preventDefault();
-      return;
-    }
+  // Beehiiv official iframe postMessage protocol handshake & event listener
+  useEffect(() => {
+    if (!isOpen) return;
 
-    setIsSubmitting(true);
+    const handleMessage = (e: MessageEvent) => {
+      // Validate origin: accept messages from beehiiv.com
+      if (!e.origin || !e.origin.includes('beehiiv.com')) return;
 
-    // The form action naturally submits via POST to the hidden iframe.
-    // Transition to the success state after standard browser POST dispatch.
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-    }, 600);
-  };
+      const data = e.data;
+      if (!data || typeof data !== 'object') return;
+
+      // 1. Initial Handshake: Beehiiv child iframe signals it has mounted
+      if (data.type === 'beehiiv:child-loaded') {
+        setIsLoaded(true);
+        setShowFallbackNotice(false);
+
+        // Crucial: Respond to child so it knows parent is listening, which triggers style computation
+        try {
+          if (e.source && typeof (e.source as WindowProxy).postMessage === 'function') {
+            (e.source as WindowProxy).postMessage(
+              {
+                type: 'beehiiv:parent-loaded',
+                payload: { handlesRedirect: true },
+              },
+              '*'
+            );
+          }
+        } catch (err) {
+          console.warn('[beehiiv] Parent handshake response warning:', err);
+        }
+      }
+
+      // 2. Size adjustment: Beehiiv child calculates its exact form dimensions
+      else if (data.type === 'beehiiv:styles') {
+        setIsLoaded(true);
+        setShowFallbackNotice(false);
+        if (data.payload && data.payload.height) {
+          setIframeHeight(data.payload.height);
+        }
+      }
+
+      // 3. Human Challenge (Cloudflare Turnstile): Expand iframe so the challenge is usable
+      else if (data.type === 'beehiiv:challenge') {
+        if (data.payload && data.payload.height) {
+          setIframeHeight(data.payload.height);
+        } else {
+          setIframeHeight('360px');
+        }
+      }
+
+      // 4. Challenge resolved: trigger remeasure
+      else if (data.type === 'beehiiv:challenge-resolved') {
+        try {
+          iframeRef.current?.contentWindow?.postMessage({ type: 'beehiiv:resize' }, '*');
+        } catch {
+          // ignore
+        }
+      }
+
+      // 5. Successful submission event from Beehiiv
+      else if (data.type === 'beehiiv:submitted' || data.type === 'beehiiv:success-toast') {
+        setIsSubmitted(true);
+      }
+
+      // 6. Redirect event from Beehiiv
+      else if (data.type === 'beehiiv:redirect' && data.url) {
+        window.location.href = data.url;
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => {
+      window.removeEventListener('message', handleMessage);
+    };
+  }, [isOpen]);
 
   const handleReset = () => {
-    setEmail('');
     setIsSubmitted(false);
-    setIsSubmitting(false);
-    setTimeout(() => {
-      inputRef.current?.focus();
-    }, 50);
+    setIsLoaded(false);
+    setIframeHeight('64px');
   };
+
+  const iframeSrc = typeof window !== 'undefined'
+    ? `https://subscribe-forms.beehiiv.com/v3/forms/${BEEHIIV_FORM_ID}?layout=slim&referrer=${encodeURIComponent(window.location.href)}`
+    : `https://subscribe-forms.beehiiv.com/v3/forms/${BEEHIIV_FORM_ID}?layout=slim&referrer=https%3A%2F%2Fdrunkponies.com%2F`;
 
   return (
     <AnimatePresence>
@@ -124,17 +196,8 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
               </p>
             </div>
 
-            {/* Hidden Sink Iframe for seamless submission without page reload */}
-            <iframe
-              name="beehiiv_hidden_frame"
-              id="beehiiv_hidden_frame"
-              title="beehiiv form submission sink"
-              className="hidden"
-              aria-hidden="true"
-            />
-
-            {/* Main Interactive Form or Success State */}
-            <div className="my-4">
+            {/* Main Interactive Form Area */}
+            <div className="my-5 min-h-[64px] relative">
               {isSubmitted ? (
                 <motion.div
                   initial={{ opacity: 0, y: 6 }}
@@ -151,11 +214,7 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
                     </span>
                   </div>
                   <p className="text-xs text-neutral-700 leading-relaxed">
-                    we've sent a verification link to{' '}
-                    <span className="font-semibold text-black underline underline-offset-2">
-                      {email}
-                    </span>
-                    . please click the link to confirm your subscription.
+                    we've sent a verification link to your email. please click the link to confirm your subscription.
                   </p>
                   <div className="pt-1 flex items-center gap-2">
                     <button
@@ -175,57 +234,61 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
                   </div>
                 </motion.div>
               ) : (
-                <form
-                  id="beehiiv-subscribe-form"
-                  action="https://subscribe-forms.beehiiv.com/api/submit"
-                  method="POST"
-                  target="beehiiv_hidden_frame"
-                  onSubmit={handleSubmit}
-                  className="space-y-3"
-                >
-                  {/* Required Beehiiv Embed Form Identifier */}
-                  <input
-                    type="hidden"
-                    name="form_id"
-                    value={BEEHIIV_FORM_ID}
-                  />
-                  <input
-                    type="hidden"
-                    name="referrer"
-                    value={typeof window !== 'undefined' ? window.location.href : 'https://drunkponies.com'}
-                  />
-                  {/* Duplicate email field names to satisfy standard and nested Beehiiv params */}
-                  <input
-                    type="hidden"
-                    name="email"
-                    value={email}
-                  />
-
-                  <div className="flex flex-col sm:flex-row items-stretch gap-2">
-                    <div className="relative flex-1">
-                      <input
-                        ref={inputRef}
-                        type="email"
-                        id="form_email"
-                        name="form[email]"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="enter your email"
-                        required
-                        disabled={isSubmitting}
-                        className="w-full h-11 px-3.5 py-2 border border-black bg-white text-black text-xs sm:text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-black transition-all disabled:opacity-50"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      id="subscribe-submit-btn"
-                      disabled={isSubmitting}
-                      className="h-11 px-5 border border-black bg-black text-white text-xs sm:text-sm font-normal hover:bg-neutral-800 active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer disabled:opacity-50 select-none whitespace-nowrap flex items-center justify-center shrink-0"
+                <div className="relative w-full">
+                  {/* Subtle placeholder while iframe initializes */}
+                  {!isLoaded && !showFallbackNotice && (
+                    <div
+                      aria-hidden="true"
+                      className="w-full h-11 border border-black/20 bg-neutral-100 animate-pulse flex items-center px-4"
                     >
-                      {isSubmitting ? 'subscribing...' : 'subscribe'}
-                    </button>
+                      <div className="h-3 w-32 bg-neutral-200" />
+                    </div>
+                  )}
+
+                  {/* Official Beehiiv Embedded Form Iframe */}
+                  <div className={`w-full transition-opacity duration-300 ${isLoaded ? 'opacity-100' : 'opacity-0 absolute inset-0'}`}>
+                    <iframe
+                      ref={iframeRef}
+                      id="beehiiv-subscribe-frame"
+                      src={iframeSrc}
+                      title="drunk ponies beehiiv newsletter subscription"
+                      scrolling="no"
+                      onLoad={() => {
+                        setIsLoaded(true);
+                      }}
+                      style={{
+                        width: '100%',
+                        height: iframeHeight,
+                        border: 'none',
+                        display: 'block',
+                        overflow: 'hidden',
+                        backgroundColor: 'transparent',
+                      }}
+                    />
                   </div>
-                </form>
+
+                  {/* Fallback notice if an ad blocker or privacy extension blocked iframe loading */}
+                  {showFallbackNotice && (
+                    <div className="border border-black p-4 bg-neutral-50 space-y-2 mt-2">
+                      <div className="flex items-center gap-1.5 text-xs text-neutral-800 font-normal">
+                        <AlertCircle className="w-4 h-4 text-black shrink-0" />
+                        <span>having trouble loading the form?</span>
+                      </div>
+                      <p className="text-xs text-neutral-600">
+                        ad blockers or strict browser privacy settings may prevent third-party forms from embedding. you can subscribe directly on our publication:
+                      </p>
+                      <a
+                        href={PUBLICATION_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs border border-black bg-black text-white px-3 py-1.5 hover:bg-neutral-800 transition-colors"
+                      >
+                        <span>open drunk ponies news</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
 
