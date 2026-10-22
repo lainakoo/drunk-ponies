@@ -1,5 +1,5 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import React, { useRef } from 'react';
+import { motion, useMotionValue, useTransform, useSpring, MotionValue } from 'motion/react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faTwitter,
@@ -12,6 +12,7 @@ import { faEnvelope, faShoppingCart, faNewspaper } from '@fortawesome/free-solid
 
 interface FooterProps {
   onEmailClick?: () => void;
+  onNewsletterClick?: () => void;
   currentPath?: string;
 }
 
@@ -58,19 +59,85 @@ const FOOTER_SOCIALS = [
   },
 ];
 
-const getHoverAnimation = (index: number) => ({
-  scale: 1.2,
-  y: -4,
-  rotate: index % 2 === 0 ? 8 : -8,
-  transition: {
-    type: 'spring',
-    stiffness: 450,
-    damping: 12,
-    mass: 0.7,
-  },
-});
+interface DockItemProps {
+  social: (typeof FOOTER_SOCIALS)[number];
+  mouseX: MotionValue<number>;
+  onEmailClick?: () => void;
+  onNewsletterClick?: () => void;
+}
 
-export const Footer: React.FC<FooterProps> = ({ onEmailClick, currentPath = '/' }) => {
+const DockItem: React.FC<DockItemProps> = ({
+  social,
+  mouseX,
+  onEmailClick,
+  onNewsletterClick,
+}) => {
+  const itemRef = useRef<HTMLDivElement>(null);
+
+  const distance = useTransform(mouseX, (val: number) => {
+    const bounds = itemRef.current?.getBoundingClientRect();
+    if (!bounds || val === Infinity) return 999;
+    const center = bounds.left + bounds.width / 2;
+    return Math.abs(val - center);
+  });
+
+  // macOS dock magnification curve: peak at center, smoothly tapering off across neighbors
+  const scaleRaw = useTransform(distance, [0, 50, 100, 160], [1.65, 1.35, 1.12, 1.0]);
+  const yRaw = useTransform(distance, [0, 50, 100, 160], [-10, -5, -2, 0]);
+
+  const scale = useSpring(scaleRaw, { mass: 0.1, stiffness: 380, damping: 20 });
+  const y = useSpring(yRaw, { mass: 0.1, stiffness: 380, damping: 20 });
+
+  const commonProps = {
+    style: { scale, y },
+    whileTap: { scale: 0.92, y: 0 },
+    className:
+      'text-black hover:opacity-50 transition-colors p-1.5 focus:outline-none flex items-center justify-center origin-bottom cursor-pointer select-none',
+  };
+
+  return (
+    <div ref={itemRef} className="flex items-end justify-center">
+      {social.name === 'Email' && onEmailClick ? (
+        <motion.button
+          type="button"
+          id="footer-email-btn"
+          onClick={onEmailClick}
+          title="email us"
+          aria-label="email us"
+          {...commonProps}
+        >
+          {social.icon}
+        </motion.button>
+      ) : social.name === 'Newsletter' && onNewsletterClick ? (
+        <motion.button
+          type="button"
+          id="footer-newsletter-btn"
+          onClick={onNewsletterClick}
+          title="newsletter"
+          aria-label="newsletter"
+          {...commonProps}
+        >
+          {social.icon}
+        </motion.button>
+      ) : (
+        <motion.a
+          href={social.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={social.name.toLowerCase()}
+          aria-label={social.name.toLowerCase()}
+          {...commonProps}
+        >
+          {social.icon}
+        </motion.a>
+      )}
+    </div>
+  );
+}
+
+export const Footer: React.FC<FooterProps> = ({ onEmailClick, onNewsletterClick, currentPath = '/' }) => {
+  const mouseX = useMotionValue(Infinity);
+
   return (
     <footer className="w-full border-t border-black/10 py-8 px-4 sm:px-8 mt-auto flex flex-col items-center justify-center space-y-6 text-center font-['Arial',sans-serif] lowercase text-black z-30">
       {/* All Available Website Links */}
@@ -94,14 +161,24 @@ export const Footer: React.FC<FooterProps> = ({ onEmailClick, currentPath = '/' 
         >
           applications
         </a>
-        <a
-          href="https://news.drunkponies.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="transition-opacity hover:opacity-50"
-        >
-          newsletter
-        </a>
+        {onNewsletterClick ? (
+          <button
+            type="button"
+            onClick={onNewsletterClick}
+            className="transition-opacity hover:opacity-50 cursor-pointer"
+          >
+            newsletter
+          </button>
+        ) : (
+          <a
+            href="https://news.drunkponies.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-opacity hover:opacity-50"
+          >
+            newsletter
+          </a>
+        )}
         <a
           href="https://shop.drunkponies.com"
           target="_blank"
@@ -141,39 +218,21 @@ export const Footer: React.FC<FooterProps> = ({ onEmailClick, currentPath = '/' 
         )}
       </nav>
 
-      {/* Social Media Icons */}
-      <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 pt-1">
-        {FOOTER_SOCIALS.map((social, index) =>
-          social.name === 'Email' && onEmailClick ? (
-            <motion.button
-              key={social.name}
-              type="button"
-              id="footer-email-btn"
-              onClick={onEmailClick}
-              title="email us"
-              aria-label="email us"
-              whileHover={getHoverAnimation(index)}
-              whileTap={{ scale: 0.92, y: 0, rotate: 0 }}
-              className="text-black hover:opacity-50 transition-colors p-1.5 focus:outline-none flex items-center justify-center cursor-pointer origin-center"
-            >
-              {social.icon}
-            </motion.button>
-          ) : (
-            <motion.a
-              key={social.name}
-              href={social.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={social.name.toLowerCase()}
-              aria-label={social.name.toLowerCase()}
-              whileHover={getHoverAnimation(index)}
-              whileTap={{ scale: 0.92, y: 0, rotate: 0 }}
-              className="text-black hover:opacity-50 transition-colors p-1.5 focus:outline-none flex items-center justify-center origin-center"
-            >
-              {social.icon}
-            </motion.a>
-          )
-        )}
+      {/* Social Media Icons - macOS Dock Style Wave Magnification */}
+      <div
+        onMouseMove={(e) => mouseX.set(e.clientX)}
+        onMouseLeave={() => mouseX.set(Infinity)}
+        className="flex flex-wrap items-end justify-center gap-3 sm:gap-5 pt-3 pb-1 min-h-[52px]"
+      >
+        {FOOTER_SOCIALS.map((social) => (
+          <DockItem
+            key={social.name}
+            social={social}
+            mouseX={mouseX}
+            onEmailClick={onEmailClick}
+            onNewsletterClick={onNewsletterClick}
+          />
+        ))}
       </div>
 
       {/* Copyright Information */}

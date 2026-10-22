@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { motion, useMotionValue, useSpring } from 'motion/react';
+import { motion, useMotionValue, useSpring, useScroll, useTransform } from 'motion/react';
 import { EmailModal } from './components/EmailModal';
+import { NewsletterModal } from './components/NewsletterModal';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 
@@ -21,9 +22,6 @@ const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
   '/bandcamp': { url: 'https://drunkponies.bandcamp.com', name: 'Bandcamp' },
   '/bc': { url: 'https://drunkponies.bandcamp.com', name: 'Bandcamp' },
 
-  '/news': { url: 'https://news.drunkponies.com/', name: 'Newsletter' },
-  '/newsletter': { url: 'https://news.drunkponies.com/', name: 'Newsletter' },
-
   '/store': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
   '/shop': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
   '/merch': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
@@ -37,6 +35,7 @@ const APPLY_PATHS = ['/apply', '/join', '/application', '/form', '/submissions',
 const SUCCESS_PATHS = ['/success', '/submitted', '/thank-you', '/thanks', '/applied', '/submission-received', '/complete', '/done'];
 const ABOUT_PATHS = ['/about', '/about-us'];
 const TERMS_PATHS = ['/terms', '/terms-of-service', '/tos'];
+const NEWSLETTER_PATHS = ['/newsletter', '/news'];
 
 interface PageSEOConfig {
   title: string;
@@ -155,6 +154,7 @@ function SubmissionSkeleton() {
 
 function SubmissionsEmbed() {
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [isNewsletterModalOpen, setIsNewsletterModalOpen] = useState(false);
   const [isIframeLoaded, setIsIframeLoaded] = useState(false);
 
   useEffect(() => {
@@ -194,7 +194,7 @@ function SubmissionsEmbed() {
 
   return (
     <div className="min-h-screen bg-white text-black flex flex-col font-['Arial',sans-serif] lowercase selection:bg-black selection:text-white">
-      <Header currentPath="/apply" />
+      <Header currentPath="/apply" onNewsletterClick={() => setIsNewsletterModalOpen(true)} />
       <main className="flex-1 w-full flex flex-col items-center justify-start min-h-[calc(100vh-180px)] py-2 sm:py-4 relative">
         {/* Subtle Skeleton Screen Animation */}
         {!isIframeLoaded && (
@@ -218,11 +218,19 @@ function SubmissionsEmbed() {
           }`}
         />
       </main>
-      <Footer onEmailClick={() => setIsEmailModalOpen(true)} currentPath="/apply" />
+      <Footer
+        onEmailClick={() => setIsEmailModalOpen(true)}
+        onNewsletterClick={() => setIsNewsletterModalOpen(true)}
+        currentPath="/apply"
+      />
       <EmailModal
         isOpen={isEmailModalOpen}
         onClose={() => setIsEmailModalOpen(false)}
         email="contact@drunkponies.com"
+      />
+      <NewsletterModal
+        isOpen={isNewsletterModalOpen}
+        onClose={() => setIsNewsletterModalOpen(false)}
       />
     </div>
   );
@@ -261,6 +269,7 @@ function LogoImage({ className = "", rounded = true }: { className?: string; rou
 
 function AboutPage() {
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [isNewsletterModalOpen, setIsNewsletterModalOpen] = useState(false);
 
   useEffect(() => {
     updatePageSEO({
@@ -274,7 +283,7 @@ function AboutPage() {
 
   return (
     <div className="relative min-h-screen bg-white text-black flex flex-col font-['Arial',sans-serif] lowercase selection:bg-black selection:text-white overflow-hidden">
-      <Header currentPath="/about" />
+      <Header currentPath="/about" onNewsletterClick={() => setIsNewsletterModalOpen(true)} />
 
       {/* Subtle Grain / Zine Noise Texture Overlay matching site aesthetic */}
       <div className="fixed inset-0 pointer-events-none z-30 opacity-[0.14] mix-blend-multiply">
@@ -404,11 +413,19 @@ function AboutPage() {
         </motion.section>
       </motion.main>
 
-      <Footer onEmailClick={() => setIsEmailModalOpen(true)} currentPath="/about" />
+      <Footer
+        onEmailClick={() => setIsEmailModalOpen(true)}
+        onNewsletterClick={() => setIsNewsletterModalOpen(true)}
+        currentPath="/about"
+      />
       <EmailModal
         isOpen={isEmailModalOpen}
         onClose={() => setIsEmailModalOpen(false)}
         email="contact@drunkponies.com"
+      />
+      <NewsletterModal
+        isOpen={isNewsletterModalOpen}
+        onClose={() => setIsNewsletterModalOpen(false)}
       />
     </div>
   );
@@ -416,6 +433,7 @@ function AboutPage() {
 
 function TermsPage() {
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [isNewsletterModalOpen, setIsNewsletterModalOpen] = useState(false);
 
   useEffect(() => {
     updatePageSEO({
@@ -429,7 +447,7 @@ function TermsPage() {
 
   return (
     <div className="relative min-h-screen bg-white text-black flex flex-col font-['Arial',sans-serif] lowercase selection:bg-black selection:text-white overflow-hidden">
-      <Header currentPath="/terms" />
+      <Header currentPath="/terms" onNewsletterClick={() => setIsNewsletterModalOpen(true)} />
 
       {/* Subtle Grain / Zine Noise Texture Overlay */}
       <div className="fixed inset-0 pointer-events-none z-30 opacity-[0.14] mix-blend-multiply">
@@ -558,11 +576,19 @@ function TermsPage() {
         </div>
       </motion.main>
 
-      <Footer onEmailClick={() => setIsEmailModalOpen(true)} currentPath="/terms" />
+      <Footer
+        onEmailClick={() => setIsEmailModalOpen(true)}
+        onNewsletterClick={() => setIsNewsletterModalOpen(true)}
+        currentPath="/terms"
+      />
       <EmailModal
         isOpen={isEmailModalOpen}
         onClose={() => setIsEmailModalOpen(false)}
         email="contact@drunkponies.com"
+      />
+      <NewsletterModal
+        isOpen={isNewsletterModalOpen}
+        onClose={() => setIsNewsletterModalOpen(false)}
       />
     </div>
   );
@@ -570,6 +596,7 @@ function TermsPage() {
 
 function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [isNewsletterModalOpen, setIsNewsletterModalOpen] = useState(false);
 
   useEffect(() => {
     updatePageSEO({
@@ -618,14 +645,13 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
           >
             ← back to home
           </a>
-          <a
-            href="https://news.drunkponies.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block text-xs sm:text-sm font-normal text-black border border-black px-4 py-2 hover:bg-black hover:text-white transition-all duration-200"
+          <button
+            type="button"
+            onClick={() => setIsNewsletterModalOpen(true)}
+            className="inline-block text-xs sm:text-sm font-normal text-black border border-black px-4 py-2 hover:bg-black hover:text-white transition-all duration-200 cursor-pointer"
           >
             newsletter
-          </a>
+          </button>
           <a
             href="https://shop.drunkponies.com"
             target="_blank"
@@ -667,7 +693,11 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
       </motion.main>
 
       {/* Footer */}
-      <Footer onEmailClick={() => setIsEmailModalOpen(true)} currentPath="/success" />
+      <Footer
+        onEmailClick={() => setIsEmailModalOpen(true)}
+        onNewsletterClick={() => setIsNewsletterModalOpen(true)}
+        currentPath="/success"
+      />
 
       {/* Email Modal Popup */}
       <EmailModal
@@ -675,11 +705,21 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
         onClose={() => setIsEmailModalOpen(false)}
         email="contact@drunkponies.com"
       />
+
+      {/* Newsletter Modal Popup */}
+      <NewsletterModal
+        isOpen={isNewsletterModalOpen}
+        onClose={() => setIsNewsletterModalOpen(false)}
+      />
     </motion.div>
   );
 }
 export default function App() {
   const [isEmailModalOpen, setIsEmailModalOpen] = useState<boolean>(false);
+  const [isNewsletterModalOpen, setIsNewsletterModalOpen] = useState<boolean>(() => {
+    const path = typeof window !== 'undefined' ? window.location.pathname.toLowerCase().replace(/\/+$/, '') : '';
+    return NEWSLETTER_PATHS.includes(path);
+  });
   const [is404, setIs404] = useState<boolean>(false);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -687,6 +727,11 @@ export default function App() {
   const springConfig = { damping: 25, stiffness: 150 };
   const dx = useSpring(mouseX, springConfig);
   const dy = useSpring(mouseY, springConfig);
+
+  // Subtle parallax scroll animation moving opposite to scroll direction
+  const { scrollY } = useScroll();
+  const rawScrollParallax = useTransform(scrollY, (value) => -value * 0.14);
+  const scrollParallaxY = useSpring(rawScrollParallax, { damping: 20, stiffness: 120 });
 
   // Instant redirect check before React render loop
   const rawPath = typeof window !== 'undefined' ? window.location.pathname.toLowerCase().replace(/\/+$/, '') : '';
@@ -722,7 +767,8 @@ export default function App() {
       !APPLY_PATHS.includes(rawPath) &&
       !SUCCESS_PATHS.includes(rawPath) &&
       !ABOUT_PATHS.includes(rawPath) &&
-      !TERMS_PATHS.includes(rawPath)
+      !TERMS_PATHS.includes(rawPath) &&
+      !NEWSLETTER_PATHS.includes(rawPath)
     ) {
       setIs404(true);
       updatePageSEO({
@@ -821,7 +867,7 @@ export default function App() {
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       className="relative min-h-screen bg-white text-black flex flex-col items-center selection:bg-black selection:text-white overflow-x-hidden font-['Arial',sans-serif] lowercase"
     >
-      <Header currentPath="/" />
+      <Header currentPath="/" onNewsletterClick={() => setIsNewsletterModalOpen(true)} />
 
       {/* Subtle Grain / Zine Noise Texture Overlay */}
       <div className="fixed inset-0 pointer-events-none z-30 opacity-[0.14] mix-blend-multiply">
@@ -840,15 +886,20 @@ export default function App() {
         className="relative z-10 w-full max-w-2xl mx-auto flex-1 flex flex-col items-center justify-center text-center space-y-6 sm:space-y-8 font-['Arial',sans-serif] lowercase text-black p-4 sm:p-12"
       >
 
-        {/* Large Centered Circular Logo/PFP (No border) */}
+        {/* Large Centered Circular Logo with subtle parallax scroll + cursor physics */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          style={{ x: dx, y: dy }}
-          className="w-[65vw] h-[65vw] max-w-[320px] max-h-[320px] sm:w-72 sm:h-72 md:w-80 md:h-80 rounded-full overflow-hidden pointer-events-auto select-none mx-auto shrink-0"
+          style={{ y: scrollParallaxY }}
+          className="pointer-events-auto select-none mx-auto shrink-0 will-change-transform"
         >
-          <LogoImage className="w-full h-full" />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            style={{ x: dx, y: dy }}
+            className="w-[65vw] h-[65vw] max-w-[320px] max-h-[320px] sm:w-72 sm:h-72 md:w-80 md:h-80 rounded-full overflow-hidden"
+          >
+            <LogoImage className="w-full h-full" />
+          </motion.div>
         </motion.div>
 
         {/* Work in progress placeholder text */}
@@ -863,13 +914,23 @@ export default function App() {
       </motion.main>
 
       {/* Footer */}
-      <Footer onEmailClick={() => setIsEmailModalOpen(true)} currentPath="/" />
+      <Footer
+        onEmailClick={() => setIsEmailModalOpen(true)}
+        onNewsletterClick={() => setIsNewsletterModalOpen(true)}
+        currentPath="/"
+      />
 
       {/* Email Modal Popup */}
       <EmailModal
         isOpen={isEmailModalOpen}
         onClose={() => setIsEmailModalOpen(false)}
         email="contact@drunkponies.com"
+      />
+
+      {/* Newsletter Modal Popup */}
+      <NewsletterModal
+        isOpen={isNewsletterModalOpen}
+        onClose={() => setIsNewsletterModalOpen(false)}
       />
     </motion.div>
   );

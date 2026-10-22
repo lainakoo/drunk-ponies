@@ -2,9 +2,10 @@ import React from 'react';
 
 interface HeaderProps {
   currentPath?: string;
+  onNewsletterClick?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ currentPath = '/' }) => {
+export const Header: React.FC<HeaderProps> = ({ currentPath = '/', onNewsletterClick }) => {
   return (
     <header className="w-full border-b border-black/10 bg-white/95 backdrop-blur-xs py-3 px-4 sm:px-8 z-40 flex items-center justify-between font-['Arial',sans-serif] lowercase text-black sticky top-0">
       {/* Left: Brand Logo from public/assets/images/logo.png */}
@@ -28,14 +29,24 @@ export const Header: React.FC<HeaderProps> = ({ currentPath = '/' }) => {
         >
           applications
         </a>
-        <a
-          href="https://news.drunkponies.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[11px] sm:text-sm font-normal text-black transition-opacity hover:opacity-50 whitespace-nowrap"
-        >
-          newsletter
-        </a>
+        {onNewsletterClick ? (
+          <button
+            type="button"
+            onClick={onNewsletterClick}
+            className="text-[11px] sm:text-sm font-normal text-black transition-opacity hover:opacity-50 whitespace-nowrap cursor-pointer"
+          >
+            newsletter
+          </button>
+        ) : (
+          <a
+            href="https://news.drunkponies.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] sm:text-sm font-normal text-black transition-opacity hover:opacity-50 whitespace-nowrap"
+          >
+            newsletter
+          </a>
+        )}
         <a
           href="https://shop.drunkponies.com"
           target="_blank"
