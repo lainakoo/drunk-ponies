@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, ExternalLink } from 'lucide-react';
+import { X, ExternalLink, Check } from 'lucide-react';
 
 interface NewsletterModalProps {
   isOpen: boolean;
@@ -8,12 +8,13 @@ interface NewsletterModalProps {
 }
 
 const BEEHIIV_FORM_ID = '163ff4be-678a-4981-86bd-4cbf435aa80a';
-const BEEHIIV_IFRAME_SRC = `https://subscribe-forms.beehiiv.com/v3/forms/${BEEHIIV_FORM_ID}?layout=slim`;
+const PUBLICATION_URL = 'https://news.drunkponies.com/';
 
 export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClose }) => {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [iframeHeight, setIframeHeight] = useState<number>(76);
+  const [email, setEmail] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Close on Escape key press
   useEffect(() => {
@@ -29,63 +30,52 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Prevent background scrolling when modal is open
+  // Prevent background scrolling and focus input when modal is open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
-      setIsLoading(true);
+      // Auto focus email input on open
+      const timer = setTimeout(() => {
+        inputRef.current?.focus();
+      }, 100);
+      return () => {
+        clearTimeout(timer);
+        document.body.style.overflow = '';
+      };
     } else {
       document.body.style.overflow = '';
+      // Reset submission state when modal closes
+      setIsSubmitting(false);
     }
     return () => {
       document.body.style.overflow = '';
     };
   }, [isOpen]);
 
-  // Listen to Beehiiv iframe resize and message events
-  useEffect(() => {
-    const handleMessage = (e: MessageEvent) => {
-      if (
-        typeof e.origin === 'string' &&
-        (e.origin === 'https://subscribe-forms.beehiiv.com' ||
-          e.origin.includes('beehiiv.com'))
-      ) {
-        const data = e.data;
-        if (data?.type === 'beehiiv:styles') {
-          if (data.payload?.height) {
-            const h = parseInt(data.payload.height, 10);
-            if (!isNaN(h) && h > 0) {
-              setIframeHeight(h);
-            }
-          }
-          setIsLoading(false);
-        } else if (data?.type === 'beehiiv:child-loaded') {
-          setIsLoading(false);
-          if (iframeRef.current?.contentWindow) {
-            iframeRef.current.contentWindow.postMessage(
-              { type: 'beehiiv:parent-loaded', payload: { handlesRedirect: true } },
-              '*'
-            );
-          }
-        }
-      }
-    };
-
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, []);
-
-  // Ensure Beehiiv loader script is also present for attribution/tracking
-  useEffect(() => {
-    const existing = document.querySelector(`script[data-beehiiv-form="${BEEHIIV_FORM_ID}"]`);
-    if (!existing) {
-      const script = document.createElement('script');
-      script.src = 'https://subscribe-forms.beehiiv.com/v3/loader.js';
-      script.async = true;
-      script.setAttribute('data-beehiiv-form', BEEHIIV_FORM_ID);
-      document.head.appendChild(script);
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    if (!email || !email.includes('@')) {
+      e.preventDefault();
+      return;
     }
-  }, []);
+
+    setIsSubmitting(true);
+
+    // The form action naturally submits via POST to the hidden iframe.
+    // Transition to the success state after standard browser POST dispatch.
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setIsSubmitted(true);
+    }, 600);
+  };
+
+  const handleReset = () => {
+    setEmail('');
+    setIsSubmitted(false);
+    setIsSubmitting(false);
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 50);
+  };
 
   return (
     <AnimatePresence>
@@ -100,10 +90,10 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
         >
           <motion.div
             id="newsletter-modal-container"
-            initial={{ opacity: 0, scale: 0.94, y: 10 }}
+            initial={{ opacity: 0, scale: 0.95, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 10 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, scale: 0.95, y: 8 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
             className="relative bg-white border border-black p-6 sm:p-7 max-w-lg w-full shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] text-left font-['Arial',sans-serif] lowercase text-black max-h-[90vh] overflow-y-auto"
           >
@@ -134,45 +124,121 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
               </p>
             </div>
 
-            {/* Embed Container with Skeleton Loading State */}
-            <div className="relative w-full my-3 min-h-[76px] flex flex-col justify-center">
-              {isLoading && (
-                <div
-                  aria-hidden="true"
-                  className="w-full py-3 px-3 space-y-2 animate-pulse border border-black/10 bg-neutral-50"
-                >
-                  <div className="flex gap-2">
-                    <div className="h-11 flex-1 bg-neutral-200 border border-black/10" />
-                    <div className="h-11 w-24 bg-neutral-900" />
-                  </div>
-                </div>
-              )}
+            {/* Hidden Sink Iframe for seamless submission without page reload */}
+            <iframe
+              name="beehiiv_hidden_frame"
+              id="beehiiv_hidden_frame"
+              title="beehiiv form submission sink"
+              className="hidden"
+              aria-hidden="true"
+            />
 
-              <iframe
-                ref={iframeRef}
-                src={BEEHIIV_IFRAME_SRC}
-                title="subscribe to drunk ponies newsletter"
-                scrolling="no"
-                className={`w-full border-0 transition-opacity duration-200 block ${
-                  isLoading ? 'opacity-0 absolute inset-0 pointer-events-none' : 'opacity-100 relative'
-                }`}
-                style={{ height: `${iframeHeight}px`, minHeight: '64px' }}
-                onLoad={() => {
-                  setTimeout(() => setIsLoading(false), 150);
-                }}
-              />
+            {/* Main Interactive Form or Success State */}
+            <div className="my-4">
+              {isSubmitted ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="border border-black p-5 bg-neutral-50 space-y-3"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex items-center justify-center w-5 h-5 bg-black text-white text-xs border border-black">
+                      <Check className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="text-sm font-normal text-black">
+                      check your inbox!
+                    </span>
+                  </div>
+                  <p className="text-xs text-neutral-700 leading-relaxed">
+                    we've sent a verification link to{' '}
+                    <span className="font-semibold text-black underline underline-offset-2">
+                      {email}
+                    </span>
+                    . please click the link to confirm your subscription.
+                  </p>
+                  <div className="pt-1 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="text-xs border border-black px-3 py-1.5 bg-white hover:bg-black hover:text-white transition-colors cursor-pointer"
+                    >
+                      subscribe another email
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="text-xs border border-black px-3 py-1.5 bg-black text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+                    >
+                      done
+                    </button>
+                  </div>
+                </motion.div>
+              ) : (
+                <form
+                  id="beehiiv-subscribe-form"
+                  action="https://subscribe-forms.beehiiv.com/api/submit"
+                  method="POST"
+                  target="beehiiv_hidden_frame"
+                  onSubmit={handleSubmit}
+                  className="space-y-3"
+                >
+                  {/* Required Beehiiv Embed Form Identifier */}
+                  <input
+                    type="hidden"
+                    name="form_id"
+                    value={BEEHIIV_FORM_ID}
+                  />
+                  <input
+                    type="hidden"
+                    name="referrer"
+                    value={typeof window !== 'undefined' ? window.location.href : 'https://drunkponies.com'}
+                  />
+                  {/* Duplicate email field names to satisfy standard and nested Beehiiv params */}
+                  <input
+                    type="hidden"
+                    name="email"
+                    value={email}
+                  />
+
+                  <div className="flex flex-col sm:flex-row items-stretch gap-2">
+                    <div className="relative flex-1">
+                      <input
+                        ref={inputRef}
+                        type="email"
+                        id="form_email"
+                        name="form[email]"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="enter your email"
+                        required
+                        disabled={isSubmitting}
+                        className="w-full h-11 px-3.5 py-2 border border-black bg-white text-black text-xs sm:text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-black transition-all disabled:opacity-50"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      id="subscribe-submit-btn"
+                      disabled={isSubmitting}
+                      className="h-11 px-5 border border-black bg-black text-white text-xs sm:text-sm font-normal hover:bg-neutral-800 active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer disabled:opacity-50 select-none whitespace-nowrap flex items-center justify-center shrink-0"
+                    >
+                      {isSubmitting ? 'subscribing...' : 'subscribe'}
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
 
-            {/* Fallback external link */}
+            {/* Footer with Attribution and External Link */}
             <div className="mt-5 pt-3 border-t border-black/10 flex items-center justify-between text-[11px] text-neutral-500">
               <span>powered by beehiiv</span>
               <a
-                href="https://news.drunkponies.com/"
+                href={PUBLICATION_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 hover:text-black transition-colors"
               >
-                <span>open in browser</span>
+                <span>open publication</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
