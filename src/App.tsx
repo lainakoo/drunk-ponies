@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, useMotionValue, useSpring, useScroll, useTransform } from 'motion/react';
+import { Analytics } from '@vercel/analytics/react';
 import { EmailModal } from './components/EmailModal';
 import { NewsletterModal } from './components/NewsletterModal';
 import { Header } from './components/Header';
@@ -232,6 +233,7 @@ function SubmissionsEmbed() {
         isOpen={isNewsletterModalOpen}
         onClose={() => setIsNewsletterModalOpen(false)}
       />
+      <Analytics />
     </div>
   );
 }
@@ -427,6 +429,7 @@ function AboutPage() {
         isOpen={isNewsletterModalOpen}
         onClose={() => setIsNewsletterModalOpen(false)}
       />
+      <Analytics />
     </div>
   );
 }
@@ -590,6 +593,7 @@ function TermsPage() {
         isOpen={isNewsletterModalOpen}
         onClose={() => setIsNewsletterModalOpen(false)}
       />
+      <Analytics />
     </div>
   );
 }
@@ -711,6 +715,7 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
         isOpen={isNewsletterModalOpen}
         onClose={() => setIsNewsletterModalOpen(false)}
       />
+      <Analytics />
     </motion.div>
   );
 }
@@ -856,6 +861,7 @@ export default function App() {
             </p>
           </motion.div>
         </main>
+        <Analytics />
       </div>
     );
   }
@@ -932,6 +938,7 @@ export default function App() {
         isOpen={isNewsletterModalOpen}
         onClose={() => setIsNewsletterModalOpen(false)}
       />
+      <Analytics />
     </motion.div>
   );
 }
