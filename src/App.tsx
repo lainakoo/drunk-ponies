@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AuthenticateWithRedirectCallback, ClerkFailed, ClerkLoading, SignIn, SignUp } from '@clerk/react';
 import { motion, useMotionValue, useSpring, useScroll, useTransform } from 'motion/react';
-import { clerkProductionDomain, isClerkConfigured, isClerkDomainMismatch } from './clerkConfig';
 import { EmailModal } from './components/EmailModal';
 import { NewsletterModal } from './components/NewsletterModal';
 import { Header } from './components/Header';
@@ -745,172 +743,6 @@ export default function App() {
     }
   }
 
-  if (rawPath && rawPath.startsWith('/sso-callback')) {
-    if (!isClerkConfigured) {
-      window.location.replace('/');
-      return null;
-    }
-    return (
-      <div className="min-h-screen bg-white text-black flex items-center justify-center font-['Arial',sans-serif] lowercase">
-        <AuthenticateWithRedirectCallback />
-      </div>
-    );
-  }
-
-  if (rawPath && (rawPath === '/sign-in' || rawPath.startsWith('/sign-in/'))) {
-    return (
-      <div className="min-h-screen bg-white text-black flex flex-col font-['Arial',sans-serif] lowercase selection:bg-black selection:text-white">
-        <Header currentPath="/sign-in" onNewsletterClick={() => setIsNewsletterModalOpen(true)} />
-        <main className="flex-1 w-full flex items-center justify-center p-4 sm:p-10">
-          {isClerkConfigured ? (
-            <>
-              <ClerkLoading>
-                <div className="flex items-center gap-2.5 text-xs text-neutral-600">
-                  <span className="w-3.5 h-3.5 rounded-full border-2 border-black/20 border-t-black animate-spin" />
-                  <span>loading sign in...</span>
-                </div>
-              </ClerkLoading>
-              <ClerkFailed>
-                <div className="w-full max-w-md border border-black p-6 sm:p-8 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] text-center space-y-3">
-                  <h1 className="text-lg sm:text-xl font-normal">sign in</h1>
-                  <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
-                    clerk production authentication is restricted to <span className="underline underline-offset-4">drunkponies.com</span>. open the live domain or use a development key in preview environments.
-                  </p>
-                  <a
-                    href="/"
-                    className="inline-block text-xs border border-black px-4 py-2 hover:bg-black hover:text-white transition-colors"
-                  >
-                    ← back to home
-                  </a>
-                </div>
-              </ClerkFailed>
-              <SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" />
-            </>
-          ) : isClerkDomainMismatch ? (
-            <div className="w-full max-w-md border border-black p-6 sm:p-8 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] text-center space-y-3">
-              <h1 className="text-lg sm:text-xl font-normal">sign in</h1>
-              <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
-                clerk production authentication is restricted to{' '}
-                <span className="underline underline-offset-4">{clerkProductionDomain ?? 'drunkponies.com'}</span>. open the live domain or use a{' '}
-                <code className="border border-black/20 px-1 py-0.5 font-mono text-[11px]">pk_test_</code> development key in preview environments.
-              </p>
-              <a
-                href="/"
-                className="inline-block text-xs border border-black px-4 py-2 hover:bg-black hover:text-white transition-colors"
-              >
-                ← back to home
-              </a>
-            </div>
-          ) : (
-            <div className="w-full max-w-md border border-black p-6 sm:p-8 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] text-center space-y-3">
-              <h1 className="text-lg sm:text-xl font-normal">sign in</h1>
-              <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
-                authentication is ready — set <code className="border border-black/20 px-1 py-0.5 font-mono text-[11px]">VITE_CLERK_PUBLISHABLE_KEY</code> in your environment to enable clerk sign-in.
-              </p>
-              <a
-                href="/"
-                className="inline-block text-xs border border-black px-4 py-2 hover:bg-black hover:text-white transition-colors"
-              >
-                ← back to home
-              </a>
-            </div>
-          )}
-        </main>
-        <Footer
-          onEmailClick={() => setIsEmailModalOpen(true)}
-          onNewsletterClick={() => setIsNewsletterModalOpen(true)}
-          currentPath="/sign-in"
-        />
-        <EmailModal
-          isOpen={isEmailModalOpen}
-          onClose={() => setIsEmailModalOpen(false)}
-          email="contact@drunkponies.com"
-        />
-        <NewsletterModal
-          isOpen={isNewsletterModalOpen}
-          onClose={() => setIsNewsletterModalOpen(false)}
-        />
-      </div>
-    );
-  }
-
-  if (rawPath && (rawPath === '/sign-up' || rawPath.startsWith('/sign-up/'))) {
-    return (
-      <div className="min-h-screen bg-white text-black flex flex-col font-['Arial',sans-serif] lowercase selection:bg-black selection:text-white">
-        <Header currentPath="/sign-up" onNewsletterClick={() => setIsNewsletterModalOpen(true)} />
-        <main className="flex-1 w-full flex items-center justify-center p-4 sm:p-10">
-          {isClerkConfigured ? (
-            <>
-              <ClerkLoading>
-                <div className="flex items-center gap-2.5 text-xs text-neutral-600">
-                  <span className="w-3.5 h-3.5 rounded-full border-2 border-black/20 border-t-black animate-spin" />
-                  <span>loading sign up...</span>
-                </div>
-              </ClerkLoading>
-              <ClerkFailed>
-                <div className="w-full max-w-md border border-black p-6 sm:p-8 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] text-center space-y-3">
-                  <h1 className="text-lg sm:text-xl font-normal">sign up</h1>
-                  <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
-                    clerk production authentication is restricted to <span className="underline underline-offset-4">drunkponies.com</span>. open the live domain or use a development key in preview environments.
-                  </p>
-                  <a
-                    href="/"
-                    className="inline-block text-xs border border-black px-4 py-2 hover:bg-black hover:text-white transition-colors"
-                  >
-                    ← back to home
-                  </a>
-                </div>
-              </ClerkFailed>
-              <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" />
-            </>
-          ) : isClerkDomainMismatch ? (
-            <div className="w-full max-w-md border border-black p-6 sm:p-8 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] text-center space-y-3">
-              <h1 className="text-lg sm:text-xl font-normal">sign up</h1>
-              <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
-                clerk production authentication is restricted to{' '}
-                <span className="underline underline-offset-4">{clerkProductionDomain ?? 'drunkponies.com'}</span>. open the live domain or use a{' '}
-                <code className="border border-black/20 px-1 py-0.5 font-mono text-[11px]">pk_test_</code> development key in preview environments.
-              </p>
-              <a
-                href="/"
-                className="inline-block text-xs border border-black px-4 py-2 hover:bg-black hover:text-white transition-colors"
-              >
-                ← back to home
-              </a>
-            </div>
-          ) : (
-            <div className="w-full max-w-md border border-black p-6 sm:p-8 bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] text-center space-y-3">
-              <h1 className="text-lg sm:text-xl font-normal">sign up</h1>
-              <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
-                authentication is ready — set <code className="border border-black/20 px-1 py-0.5 font-mono text-[11px]">VITE_CLERK_PUBLISHABLE_KEY</code> in your environment to enable clerk sign-up.
-              </p>
-              <a
-                href="/"
-                className="inline-block text-xs border border-black px-4 py-2 hover:bg-black hover:text-white transition-colors"
-              >
-                ← back to home
-              </a>
-            </div>
-          )}
-        </main>
-        <Footer
-          onEmailClick={() => setIsEmailModalOpen(true)}
-          onNewsletterClick={() => setIsNewsletterModalOpen(true)}
-          currentPath="/sign-up"
-        />
-        <EmailModal
-          isOpen={isEmailModalOpen}
-          onClose={() => setIsEmailModalOpen(false)}
-          email="contact@drunkponies.com"
-        />
-        <NewsletterModal
-          isOpen={isNewsletterModalOpen}
-          onClose={() => setIsNewsletterModalOpen(false)}
-        />
-      </div>
-    );
-  }
-
   if (rawPath && ABOUT_PATHS.includes(rawPath)) {
     return <AboutPage />;
   }
@@ -936,10 +768,7 @@ export default function App() {
       !SUCCESS_PATHS.includes(rawPath) &&
       !ABOUT_PATHS.includes(rawPath) &&
       !TERMS_PATHS.includes(rawPath) &&
-      !NEWSLETTER_PATHS.includes(rawPath) &&
-      !rawPath.startsWith('/sign-in') &&
-      !rawPath.startsWith('/sign-up') &&
-      !rawPath.startsWith('/sso-callback')
+      !NEWSLETTER_PATHS.includes(rawPath)
     ) {
       setIs404(true);
       updatePageSEO({
