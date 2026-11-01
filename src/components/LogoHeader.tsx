@@ -1,7 +1,12 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { QrCode, Share2, Check, Copy } from 'lucide-react';
-import logoImage from '../assets/images/drunk_ponies_logo_1785296164043.jpg';
+import {
+  BRAND_LOGO_DIMENSIONS,
+  BRAND_LOGO_URL,
+  decodeImageElement,
+  isImageDecoded,
+} from '../lib/imageAssets';
 
 interface LogoHeaderProps {
   onOpenQr: () => void;
@@ -9,6 +14,7 @@ interface LogoHeaderProps {
 
 export const LogoHeader: React.FC<LogoHeaderProps> = ({ onOpenQr }) => {
   const [copied, setCopied] = React.useState(false);
+  const [isLoaded, setIsLoaded] = React.useState(() => isImageDecoded(BRAND_LOGO_URL));
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -27,10 +33,19 @@ export const LogoHeader: React.FC<LogoHeaderProps> = ({ onOpenQr }) => {
       <div className="relative group cursor-pointer mb-6" onClick={handleCopyLink}>
         <div className="w-36 h-36 sm:w-44 sm:h-44 bg-white border-2 border-black rounded-full p-2 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-transform duration-300 group-hover:-translate-y-1 group-hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] flex items-center justify-center overflow-hidden">
           <img
-            src={logoImage}
+            src={BRAND_LOGO_URL}
             alt="Drunk Ponies Logo"
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-contain rounded-full filter contrast-125 grayscale"
+            width={BRAND_LOGO_DIMENSIONS.width}
+            height={BRAND_LOGO_DIMENSIONS.height}
+            loading="lazy"
+            decoding="async"
+            onLoad={(e) => {
+              decodeImageElement(e.currentTarget, BRAND_LOGO_URL).then(() => setIsLoaded(true));
+            }}
+            onError={() => setIsLoaded(true)}
+            className={`w-full h-full object-contain rounded-full filter contrast-125 grayscale transition-opacity duration-300 ${
+              isLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
           />
         </div>
         <div className="absolute -bottom-2 bg-black text-white text-[10px] font-mono tracking-widest uppercase px-3 py-1 border border-black rounded-full font-bold shadow-sm">

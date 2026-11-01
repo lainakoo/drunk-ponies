@@ -4,6 +4,13 @@ import { EmailModal } from './components/EmailModal';
 import { NewsletterModal } from './components/NewsletterModal';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import {
+  SPINNING_LOGO_DIMENSIONS,
+  SPINNING_LOGO_URL,
+  decodeImageElement,
+  isImageDecoded,
+  scheduleIdlePreload,
+} from './lib/imageAssets';
 
 const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
   '/twitter': { url: 'https://twitter.com/drunkponies', name: 'Twitter' },
@@ -61,7 +68,7 @@ function updatePageSEO({
   const baseUrl = 'https://drunkponies.com';
   const cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
   const canonicalUrl = `${baseUrl}${cleanPath === '/' ? '/' : cleanPath}`;
-  const imageUrl = `${baseUrl}/assets/images/drunk%20ponies%20spinning.gif`;
+  const imageUrl = SPINNING_LOGO_URL;
 
   const setMeta = (attr: string, value: string, content: string) => {
     let el = document.querySelector(`meta[${attr}="${value}"]`);
@@ -184,8 +191,11 @@ function SubmissionsEmbed() {
       setIsIframeLoaded(true);
     }, 3500);
 
+    const cancelIdlePreload = scheduleIdlePreload(SPINNING_LOGO_URL);
+
     return () => {
       clearTimeout(timer);
+      cancelIdlePreload();
       if (document.head.contains(script)) {
         document.head.removeChild(script);
       }
@@ -237,32 +247,73 @@ function SubmissionsEmbed() {
 }
 
 function LogoImage({ className = "", rounded = true }: { className?: string; rounded?: boolean }) {
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isLoaded, setIsLoaded] = useState<boolean>(() => isImageDecoded(SPINNING_LOGO_URL));
+  const [hasError, setHasError] = useState<boolean>(false);
   const imgRef = React.useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    if (imgRef.current && imgRef.current.complete) {
-      setIsLoaded(true);
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0 && !isLoaded) {
+      let active = true;
+      decodeImageElement(img, SPINNING_LOGO_URL).then(() => {
+        if (active) setIsLoaded(true);
+      });
+      return () => {
+        active = false;
+      };
     }
-  }, []);
+  }, [isLoaded]);
+
+  const handleLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = e.currentTarget;
+    decodeImageElement(img, SPINNING_LOGO_URL).then(() => {
+      setIsLoaded(true);
+    });
+  };
 
   return (
-    <div className={`relative ${rounded ? 'rounded-full overflow-hidden' : ''} flex items-center justify-center ${className}`}>
-      {!isLoaded && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className={`w-1/4 h-1/4 ${rounded ? 'rounded-full' : 'rounded'} border-2 border-black/20 border-t-black animate-spin`} />
+    <div
+      className={`relative aspect-square ${
+        rounded ? 'rounded-full overflow-hidden' : ''
+      } flex items-center justify-center ${className}`}
+    >
+      {!isLoaded && !hasError && (
+        <div className="absolute inset-0 flex items-center justify-center bg-neutral-50/60">
+          <div
+            className={`w-1/5 h-1/5 ${
+              rounded ? 'rounded-full' : 'rounded'
+            } border-2 border-black/15 border-t-black animate-spin`}
+          />
         </div>
       )}
-      <img
-        ref={imgRef}
-        src="/assets/images/drunk%20ponies%20spinning.gif"
-        alt="Drunk Ponies"
-        onLoad={() => setIsLoaded(true)}
-        onError={() => setIsLoaded(true)}
-        className={`w-full h-full ${rounded ? 'object-cover rounded-full' : 'object-contain'} transition-opacity duration-500 ${
-          isLoaded ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
+      {hasError ? (
+        <div
+          className={`w-full h-full ${
+            rounded ? 'rounded-full' : ''
+          } border border-black/20 bg-neutral-50 flex items-center justify-center text-xs text-neutral-500`}
+        >
+          drunk ponies
+        </div>
+      ) : (
+        <img
+          ref={imgRef}
+          src={SPINNING_LOGO_URL}
+          alt="Drunk Ponies"
+          width={SPINNING_LOGO_DIMENSIONS.width}
+          height={SPINNING_LOGO_DIMENSIONS.height}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          onLoad={handleLoad}
+          onError={() => {
+            setHasError(true);
+            setIsLoaded(true);
+          }}
+          className={`w-full h-full ${
+            rounded ? 'object-cover rounded-full' : 'object-contain'
+          } transition-opacity duration-300 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+        />
+      )}
     </div>
   );
 }
@@ -443,6 +494,7 @@ function TermsPage() {
       ogTitle: 'terms of service | drunk ponies',
       ogDescription: 'terms of service for drunk ponies / for the drunkest. read our policies on music submissions, intellectual property, merchandise, and services.',
     });
+    return scheduleIdlePreload(SPINNING_LOGO_URL);
   }, []);
 
   return (

@@ -12,8 +12,8 @@
     <meta property="og:site_name" content="drunk ponies" />
     <meta property="og:title" content="404 - page not found | drunk ponies" />
     <meta property="og:description" content="The requested page could not be found on drunk ponies." />
-    <meta property="og:image" content="https://drunkponies.com/assets/images/drunk%20ponies%20spinning.gif" />
-    <meta property="og:image:secure_url" content="https://drunkponies.com/assets/images/drunk%20ponies%20spinning.gif" />
+    <meta property="og:image" content="https://cdn.drunkponies.com/spinning.gif" />
+    <meta property="og:image:secure_url" content="https://cdn.drunkponies.com/spinning.gif" />
     <meta property="og:image:type" content="image/gif" />
     <meta property="og:image:alt" content="drunk ponies spinning logo" />
     <meta name="theme-color" content="#ffffff" />
@@ -23,9 +23,12 @@
     <meta name="twitter:site" content="@drunkponies" />
     <meta name="twitter:title" content="404 - page not found | drunk ponies" />
     <meta name="twitter:description" content="The requested page could not be found on drunk ponies." />
-    <meta name="twitter:image" content="https://drunkponies.com/assets/images/drunk%20ponies%20spinning.gif" />
+    <meta name="twitter:image" content="https://cdn.drunkponies.com/spinning.gif" />
 
     <link rel="icon" type="image/x-icon" href="/favicons/favicon.ico" />
+    <link rel="preconnect" href="https://cdn.drunkponies.com" />
+    <link rel="dns-prefetch" href="https://cdn.drunkponies.com" />
+    <link rel="preload" as="image" href="https://cdn.drunkponies.com/spinning.gif" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400..800&display=swap" rel="stylesheet">
@@ -156,7 +159,7 @@
       </div>
 
       <div class="logo">
-        <img src="/assets/images/drunk%20ponies%20spinning.gif" alt="Drunk Ponies" />
+        <img src="https://cdn.drunkponies.com/spinning.gif" alt="Drunk Ponies" width="300" height="300" loading="eager" decoding="async" fetchpriority="high" />
       </div>
 
       <div>

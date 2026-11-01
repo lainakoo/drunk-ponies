@@ -31,6 +31,25 @@
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://cdn.drunkponies.com" />
+    <link rel="dns-prefetch" href="https://cdn.drunkponies.com" />
+    <script>
+      (function() {
+        var p = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+        var nonHeroRoutes = [
+          '/apply', '/join', '/application', '/form', '/submissions', '/submit',
+          '/terms', '/terms-of-service', '/tos'
+        ];
+        if (nonHeroRoutes.indexOf(p) === -1) {
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'image';
+          link.href = 'https://cdn.drunkponies.com/spinning.gif';
+          link.setAttribute('fetchpriority', 'high');
+          document.head.appendChild(link);
+        }
+      })();
+    </script>
     <title>drunk ponies</title>
     <meta name="description" content="new design work in progress, check back later!" />
     <meta name="robots" content="index, follow" />
@@ -42,8 +61,8 @@
     <meta property="og:url" content="https://drunkponies.com/" />
     <meta property="og:title" content="drunk ponies" />
     <meta property="og:description" content="new design work in progress, check back later!" />
-    <meta property="og:image" content="https://drunkponies.com/assets/images/drunk%20ponies%20spinning.gif" />
-    <meta property="og:image:secure_url" content="https://drunkponies.com/assets/images/drunk%20ponies%20spinning.gif" />
+    <meta property="og:image" content="https://cdn.drunkponies.com/spinning.gif" />
+    <meta property="og:image:secure_url" content="https://cdn.drunkponies.com/spinning.gif" />
     <meta property="og:image:type" content="image/gif" />
     <meta property="og:image:alt" content="Drunk Ponies spinning logo" />
     <meta name="theme-color" content="#ffffff" />
@@ -55,7 +74,7 @@
     <meta name="twitter:url" content="https://drunkponies.com/" />
     <meta name="twitter:title" content="drunk ponies" />
     <meta name="twitter:description" content="new design work in progress, check back later!" />
-    <meta name="twitter:image" content="https://drunkponies.com/assets/images/drunk%20ponies%20spinning.gif" />
+    <meta name="twitter:image" content="https://cdn.drunkponies.com/spinning.gif" />
     <meta name="twitter:image:alt" content="Drunk Ponies spinning logo" />
 
     <!-- Structured Data (JSON-LD) -->
@@ -65,8 +84,8 @@
         "@type": "MusicGroup",
         "name": "Drunk Ponies",
         "url": "https://drunkponies.com/",
-        "logo": "https://drunkponies.com/assets/images/drunk%20ponies%20spinning.gif",
-        "image": "https://drunkponies.com/assets/images/drunk%20ponies%20spinning.gif",
+        "logo": "https://cdn.drunkponies.com/logo.png",
+        "image": "https://cdn.drunkponies.com/spinning.gif",
         "description": "Official landing page for Drunk Ponies label with music, merch, newsletter, and submissions.",
         "sameAs": [
           "https://twitter.com/drunkponies",

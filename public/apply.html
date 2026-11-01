@@ -14,8 +14,8 @@
 <meta property="og:url" content="https://drunkponies.com/apply" />
 <meta property="og:title" content="drunk ponies submissions" />
 <meta property="og:description" content="Submit your application to join drunk ponies. Official artist and collaborator submissions form." />
-<meta property="og:image" content="https://drunkponies.com/assets/images/drunk%20ponies%20spinning.gif" />
-<meta property="og:image:secure_url" content="https://drunkponies.com/assets/images/drunk%20ponies%20spinning.gif" />
+<meta property="og:image" content="https://cdn.drunkponies.com/spinning.gif" />
+<meta property="og:image:secure_url" content="https://cdn.drunkponies.com/spinning.gif" />
 <meta property="og:image:type" content="image/gif" />
 <meta property="og:image:alt" content="drunk ponies spinning logo" />
 <meta name="theme-color" content="#ffffff" />
@@ -27,9 +27,11 @@
 <meta name="twitter:url" content="https://drunkponies.com/apply" />
 <meta name="twitter:title" content="drunk ponies submissions" />
 <meta name="twitter:description" content="Submit your application to join drunk ponies. Official artist and collaborator submissions form." />
-<meta name="twitter:image" content="https://drunkponies.com/assets/images/drunk%20ponies%20spinning.gif" />
+<meta name="twitter:image" content="https://cdn.drunkponies.com/spinning.gif" />
 
 <link rel="icon" type="image/x-icon" href="/favicons/favicon.ico" />
+<link rel="preconnect" href="https://cdn.drunkponies.com" />
+<link rel="dns-prefetch" href="https://cdn.drunkponies.com" />
 <script>
   if (window.location.pathname.endsWith('.html') || window.location.pathname === '/apply') {
     // Redirect to clean SPA route if hitting static file directly
@@ -68,12 +70,49 @@
     top: 0;
     z-index: 40;
   }
-  header .logo-box { width: 120px; flex-shrink: 0; }
-  header .logo-box img { height: 38px; width: auto; object-fit: contain; }
-  header nav { display: flex; gap: 24px; justify-content: center; flex: 1; }
-  header nav a { color: #000; text-decoration: none; font-size: 14px; }
+  header .logo-box { width: 176px; flex-shrink: 0; display: flex; align-items: center; }
+  header .logo-box.right { justify-content: flex-end; }
+  header .logo-box img { height: 44px; width: auto; object-fit: contain; }
+  header nav { display: flex; gap: 32px; justify-content: center; flex: 1; }
+  header nav a { color: #000; text-decoration: none; font-size: 14px; white-space: nowrap; }
   header nav a.active { text-decoration: underline; text-underline-offset: 4px; }
   header nav a:hover { opacity: 0.5; }
+  header .email-login-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #000;
+    background: #fff;
+    color: #000;
+    text-decoration: none;
+    font-size: 12px;
+    padding: 8px 14px;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  header .email-login-btn:hover {
+    background: #000;
+    color: #fff;
+  }
+  @media (max-width: 639px) {
+    header {
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      row-gap: 8px;
+    }
+    header .logo-box { width: auto; order: 1; }
+    header .logo-box img { height: 28px; }
+    header .logo-box.right { order: 2; }
+    header .email-login-btn { font-size: 11px; padding: 6px 12px; }
+    header nav {
+      order: 3;
+      flex-basis: 100%;
+      gap: 16px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(0,0,0,0.1);
+    }
+    header nav a { font-size: 12px; }
+  }
   main {
     flex: 1;
     width: 100%;
@@ -121,7 +160,7 @@
 <body>
   <header>
     <div class="logo-box">
-      <a href="/"><img src="/assets/images/logo.png" alt="drunk ponies logo" /></a>
+      <a href="/"><img src="https://cdn.drunkponies.com/logo.png" alt="drunk ponies logo" width="135" height="110" loading="eager" decoding="async" fetchpriority="high" /></a>
     </div>
     <nav>
       <a href="/apply" class="active">applications</a>
@@ -129,7 +168,9 @@
       <a href="https://shop.drunkponies.com" target="_blank" rel="noopener noreferrer">store</a>
       <a href="/about">about us</a>
     </nav>
-    <div class="logo-box" aria-hidden="true"></div>
+    <div class="logo-box right">
+      <a href="https://outlook.com/drunkponies.com" target="_blank" rel="noopener noreferrer" class="email-login-btn">client email login</a>
+    </div>
   </header>
 
   <main>
