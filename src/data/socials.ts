@@ -10,6 +10,15 @@ export interface SocialLink {
 
 export const DEFAULT_SOCIALS: SocialLink[] = [
   {
+    id: 'lainako-bipolar-deluxe',
+    name: "lainako - bipolar deluxe",
+    handle: 'presave (out nov 20, 2026)',
+    url: 'https://vyd.co/BipolarDeluxe',
+    category: 'music',
+    description: 'official presave link for bipolar deluxe by lainako',
+    iconName: 'Disc',
+  },
+  {
     id: 'instagram',
     name: 'Instagram',
     handle: '@drunkponies',

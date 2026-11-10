@@ -1,6 +1,6 @@
 {
   "name": "Drunk Ponies",
-  "description": "new design work in progress, check back later!",
+  "description": "Official landing page for Drunk Ponies label with music, releases, newsletter, and submissions.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

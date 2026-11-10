@@ -5,6 +5,8 @@ import { NewsletterModal } from './components/NewsletterModal';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import {
+  BIPOLAR_DELUXE_COVER_DIMENSIONS,
+  BIPOLAR_DELUXE_COVER_URL,
   SPINNING_LOGO_DIMENSIONS,
   SPINNING_LOGO_URL,
   decodeImageElement,
@@ -36,6 +38,11 @@ const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
   '/email': { url: 'mailto:contact@drunkponies.com', name: 'Email' },
   '/contact': { url: 'mailto:contact@drunkponies.com', name: 'Email' },
   '/mail': { url: 'mailto:contact@drunkponies.com', name: 'Email' },
+
+  '/bipolardeluxe': { url: 'https://vyd.co/BipolarDeluxe', name: "lainako - bipolar deluxe presave" },
+  '/bipolar': { url: 'https://vyd.co/BipolarDeluxe', name: "lainako - bipolar deluxe presave" },
+  '/lainako': { url: 'https://vyd.co/BipolarDeluxe', name: "lainako - bipolar deluxe presave" },
+  '/presave': { url: 'https://vyd.co/BipolarDeluxe', name: "lainako - bipolar deluxe presave" },
 };
 
 const APPLY_PATHS = ['/apply', '/join', '/application', '/form', '/submissions', '/submit'];
@@ -315,6 +322,183 @@ function LogoImage({ className = "", rounded = true }: { className?: string; rou
         />
       )}
     </div>
+  );
+}
+
+function BipolarDeluxePromo() {
+  const [isCoverLoaded, setIsCoverLoaded] = useState<boolean>(() =>
+    isImageDecoded(BIPOLAR_DELUXE_COVER_URL)
+  );
+  const [hasCoverError, setHasCoverError] = useState<boolean>(false);
+  const coverRef = React.useRef<HTMLImageElement>(null);
+
+  // Target date: November 20, 2026 00:00:00 (target release)
+  const targetTime = React.useMemo(() => new Date('2026-11-20T00:00:00').getTime(), []);
+
+  const [timeLeft, setTimeLeft] = useState<{
+    days: number;
+    hours: number;
+    minutes: number;
+    isReleased: boolean;
+  }>(() => {
+    const diff = targetTime - Date.now();
+    if (diff <= 0) {
+      return { days: 0, hours: 0, minutes: 0, isReleased: true };
+    }
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    return { days, hours, minutes, isReleased: false };
+  });
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      const diff = targetTime - Date.now();
+      if (diff <= 0) {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, isReleased: true });
+        return;
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      setTimeLeft({ days, hours, minutes, isReleased: false });
+    };
+
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 10000); // refresh every 10s
+    return () => clearInterval(interval);
+  }, [targetTime]);
+
+  useEffect(() => {
+    const img = coverRef.current;
+    if (img && img.complete && img.naturalWidth > 0 && !isCoverLoaded) {
+      let active = true;
+      decodeImageElement(img, BIPOLAR_DELUXE_COVER_URL).then(() => {
+        if (active) setIsCoverLoaded(true);
+      });
+      return () => {
+        active = false;
+      };
+    }
+  }, [isCoverLoaded]);
+
+  const handleCoverLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = e.currentTarget;
+    decodeImageElement(img, BIPOLAR_DELUXE_COVER_URL).then(() => {
+      setIsCoverLoaded(true);
+    });
+  };
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+      aria-label="lainako - bipolar (deluxe) release promo"
+      className="w-full max-w-xl border border-black bg-white p-5 sm:p-7 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] text-center flex flex-col items-center space-y-4"
+    >
+      {/* Editorial Kicker */}
+      <div className="flex items-center gap-2 text-xs font-normal text-black">
+        <span className="border border-black px-2 py-0.5 bg-black text-white text-[11px]">
+          upcoming release
+        </span>
+        <span aria-hidden="true" className="text-black/40">/</span>
+        <span className="text-neutral-600">november 20, 2026</span>
+      </div>
+
+      {/* Cover Art Container */}
+      <div className="relative w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 border border-black bg-neutral-100 overflow-hidden shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+        {!isCoverLoaded && !hasCoverError && (
+          <div className="absolute inset-0 bg-neutral-100 animate-pulse flex items-center justify-center">
+            <span className="text-[11px] text-neutral-400">loading cover...</span>
+          </div>
+        )}
+        {hasCoverError ? (
+          <div className="w-full h-full flex flex-col items-center justify-center p-3 text-center">
+            <span className="text-xs font-bold text-black">lainako</span>
+            <span className="text-[11px] text-neutral-600">bipolar (deluxe)</span>
+          </div>
+        ) : (
+          <img
+            ref={coverRef}
+            src={BIPOLAR_DELUXE_COVER_URL}
+            alt="lainako - bipolar (deluxe) cover art"
+            width={BIPOLAR_DELUXE_COVER_DIMENSIONS.width}
+            height={BIPOLAR_DELUXE_COVER_DIMENSIONS.height}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            onLoad={handleCoverLoad}
+            onError={() => {
+              setHasCoverError(true);
+              setIsCoverLoaded(true);
+            }}
+            className={`w-full h-full object-cover transition-opacity duration-300 ${
+              isCoverLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        )}
+      </div>
+
+      {/* Title & Artist */}
+      <div className="space-y-1">
+        <p className="text-xs sm:text-sm font-normal text-neutral-600">
+          lainako
+        </p>
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-normal tracking-tight text-black">
+          bipolar (deluxe)
+        </h2>
+        <p className="text-xs sm:text-sm font-normal text-black pt-0.5">
+          out november 20th, 2026
+        </p>
+      </div>
+
+      {/* Dynamic Countdown Timer */}
+      <div className="w-full max-w-sm border border-black/20 bg-neutral-50/70 p-3 flex flex-col items-center space-y-1.5 select-none">
+        <span className="text-[10px] text-neutral-500 uppercase tracking-widest font-mono">
+          {timeLeft.isReleased ? 'status' : 'countdown'}
+        </span>
+        {timeLeft.isReleased ? (
+          <span className="text-sm font-normal text-black">available now</span>
+        ) : (
+          <div className="flex items-center justify-center gap-3 sm:gap-4 font-mono text-black">
+            <div className="flex flex-col items-center min-w-[52px]">
+              <span className="text-xl sm:text-2xl font-bold tabular-nums leading-none">
+                {timeLeft.days}
+              </span>
+              <span className="text-[10px] text-neutral-500 lowercase">days</span>
+            </div>
+            <span className="text-lg text-black/30 pb-3" aria-hidden="true">:</span>
+            <div className="flex flex-col items-center min-w-[52px]">
+              <span className="text-xl sm:text-2xl font-bold tabular-nums leading-none">
+                {String(timeLeft.hours).padStart(2, '0')}
+              </span>
+              <span className="text-[10px] text-neutral-500 lowercase">hours</span>
+            </div>
+            <span className="text-lg text-black/30 pb-3" aria-hidden="true">:</span>
+            <div className="flex flex-col items-center min-w-[52px]">
+              <span className="text-xl sm:text-2xl font-bold tabular-nums leading-none">
+                {String(timeLeft.minutes).padStart(2, '0')}
+              </span>
+              <span className="text-[10px] text-neutral-500 lowercase">mins</span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Presave CTA Button */}
+      <div className="pt-1 w-full flex justify-center">
+        <a
+          href="https://vyd.co/BipolarDeluxe"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 border border-black px-6 py-2.5 sm:px-8 sm:py-3 text-xs sm:text-sm font-normal text-black bg-white hover:bg-black hover:text-white transition-all duration-200 whitespace-nowrap shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[1px] active:translate-y-[1px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black cursor-pointer"
+        >
+          <span>presave bipolar (deluxe)</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </motion.section>
   );
 }
 
@@ -780,10 +964,10 @@ export default function App() {
   const dx = useSpring(mouseX, springConfig);
   const dy = useSpring(mouseY, springConfig);
 
-  // Subtle parallax scroll animation moving opposite to scroll direction
+  // Subtle in-place animation responding to scroll without moving the pony's position
   const { scrollY } = useScroll();
-  const rawScrollParallax = useTransform(scrollY, (value) => -value * 0.14);
-  const scrollParallaxY = useSpring(rawScrollParallax, { damping: 20, stiffness: 120 });
+  const rawScrollScale = useTransform(scrollY, [0, 300, 600], [1, 1.04, 1]);
+  const scrollScale = useSpring(rawScrollScale, { damping: 25, stiffness: 180 });
 
   // Instant redirect check before React render loop
   const rawPath = typeof window !== 'undefined' ? window.location.pathname.toLowerCase().replace(/\/+$/, '') : '';
@@ -834,10 +1018,10 @@ export default function App() {
     } else if (!rawPath || rawPath === '') {
       updatePageSEO({
         title: 'drunk ponies',
-        description: 'new design work in progress, check back later!',
+        description: "official label landing page. pre-save lainako's bipolar (deluxe) out november 20th, 2026.",
         canonicalPath: '/',
         ogTitle: 'drunk ponies',
-        ogDescription: 'new design work in progress, check back later!',
+        ogDescription: "official label landing page. pre-save lainako's bipolar (deluxe) out november 20th, 2026.",
       });
     }
 
@@ -937,32 +1121,24 @@ export default function App() {
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 w-full max-w-2xl mx-auto flex-1 flex flex-col items-center justify-center text-center space-y-6 sm:space-y-8 font-['Arial',sans-serif] lowercase text-black p-4 sm:p-12"
       >
+        {/* Promo: lainako - bipolar (deluxe) release with countdown */}
+        <BipolarDeluxePromo />
 
-        {/* Large Centered Circular Logo with subtle parallax scroll + cursor physics */}
+        {/* Centered Circular Pony Logo with subtle in-place breathing animation on scroll (stays in place without moving) */}
         <motion.div
-          style={{ y: scrollParallaxY }}
-          className="pointer-events-auto select-none mx-auto shrink-0 will-change-transform"
+          style={{ scale: scrollScale }}
+          className="pointer-events-auto select-none mx-auto shrink-0 will-change-transform pt-2"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
             style={{ x: dx, y: dy }}
-            className="w-[65vw] h-[65vw] max-w-[320px] max-h-[320px] sm:w-72 sm:h-72 md:w-80 md:h-80 rounded-full overflow-hidden"
+            className="w-[44vw] h-[44vw] max-w-[200px] max-h-[200px] sm:w-52 sm:h-52 md:w-56 md:h-56 rounded-full overflow-hidden"
           >
             <LogoImage className="w-full h-full" />
           </motion.div>
         </motion.div>
-
-        {/* Work in progress placeholder text */}
-        <motion.p
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="text-sm sm:text-base md:text-lg font-normal text-black max-w-md mx-auto px-4 leading-relaxed"
-        >
-          new design work in progress, check back later!
-        </motion.p>
       </motion.main>
 
       {/* Footer */}
