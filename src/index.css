@@ -1,12 +1,51 @@
 @import "tailwindcss";
 
-@layer base {
-  body {
-    font-family: 'Space Mono', monospace;
-    background-color: #ffffff;
-    color: #000000;
-  }
+:root {
+  --header-bg: #ffffff;
+  --footer-bg: #ffffff;
+  --page-bg: #ffffff;
+}
 
+html {
+  background-color: var(--header-bg, #ffffff);
+  min-height: 100%;
+}
+
+body {
+  font-family: 'Space Mono', monospace;
+  background-color: transparent;
+  color: #000000;
+  min-height: 100%;
+  position: relative;
+}
+
+/* Seamless fixed top overscroll extension matching header color */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -10;
+  pointer-events: none;
+  top: -100vh;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--header-bg, #ffffff);
+}
+
+/* Seamless fixed bottom overscroll extension matching footer color */
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -10;
+  pointer-events: none;
+  bottom: -100vh;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--footer-bg, #ffffff);
+}
+
+@layer base {
   h1, h2, h3, .font-display {
     font-family: 'Syne', sans-serif;
   }

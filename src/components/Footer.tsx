@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { motion, useMotionValue, useTransform, useSpring, MotionValue } from 'motion/react';
+import React, { useRef, useState } from 'react';
+import { motion, useMotionValue, useTransform, useSpring, MotionValue, AnimatePresence } from 'motion/react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faTwitter,
@@ -14,6 +14,8 @@ interface FooterProps {
   onEmailClick?: () => void;
   onNewsletterClick?: () => void;
   currentPath?: string;
+  className?: string;
+  style?: React.CSSProperties;
 }
 
 const FOOTER_SOCIALS = [
@@ -73,6 +75,7 @@ const DockItem: React.FC<DockItemProps> = ({
   onNewsletterClick,
 }) => {
   const itemRef = useRef<HTMLDivElement>(null);
+  const [isHovered, setIsHovered] = useState(false);
 
   const distance = useTransform(mouseX, (val: number) => {
     const bounds = itemRef.current?.getBoundingClientRect();
@@ -90,13 +93,32 @@ const DockItem: React.FC<DockItemProps> = ({
 
   const commonProps = {
     style: { scale, y },
-    whileTap: { scale: 0.92, y: 0 },
+    whileTap: { scale: 0.9, y: 1 },
+    onMouseEnter: () => setIsHovered(true),
+    onMouseLeave: () => setIsHovered(false),
+    onFocus: () => setIsHovered(true),
+    onBlur: () => setIsHovered(false),
     className:
-      'text-black hover:opacity-50 transition-colors p-1.5 focus:outline-none flex items-center justify-center origin-bottom cursor-pointer select-none',
+      'relative text-black transition-colors p-1.5 focus:outline-none flex flex-col items-center justify-center origin-bottom cursor-pointer select-none group',
   };
 
   return (
-    <div ref={itemRef} className="flex items-end justify-center">
+    <div ref={itemRef} className="relative flex items-end justify-center">
+      {/* Floating brutalist tooltip with smooth spring entry */}
+      <AnimatePresence>
+        {isHovered && (
+          <motion.span
+            initial={{ opacity: 0, y: 4, scale: 0.85 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 3, scale: 0.85 }}
+            transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute -top-7 left-1/2 -translate-x-1/2 pointer-events-none z-40 bg-black text-white text-[10px] font-normal px-2 py-0.5 whitespace-nowrap border border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] select-none"
+          >
+            {social.name.toLowerCase()}
+          </motion.span>
+        )}
+      </AnimatePresence>
+
       {social.name === 'Email' && onEmailClick ? (
         <motion.button
           type="button"
@@ -106,7 +128,14 @@ const DockItem: React.FC<DockItemProps> = ({
           aria-label="email us"
           {...commonProps}
         >
-          {social.icon}
+          <span className="transition-transform duration-200 ease-out group-hover:scale-115 group-hover:-translate-y-0.5 group-hover:rotate-[-2deg] flex items-center justify-center">
+            {social.icon}
+          </span>
+          <span
+            className={`w-1 h-1 rounded-full bg-black transition-all duration-200 mt-0.5 ${
+              isHovered ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+            }`}
+          />
         </motion.button>
       ) : social.name === 'Newsletter' && onNewsletterClick ? (
         <motion.button
@@ -117,7 +146,14 @@ const DockItem: React.FC<DockItemProps> = ({
           aria-label="newsletter"
           {...commonProps}
         >
-          {social.icon}
+          <span className="transition-transform duration-200 ease-out group-hover:scale-115 group-hover:-translate-y-0.5 group-hover:rotate-[-2deg] flex items-center justify-center">
+            {social.icon}
+          </span>
+          <span
+            className={`w-1 h-1 rounded-full bg-black transition-all duration-200 mt-0.5 ${
+              isHovered ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+            }`}
+          />
         </motion.button>
       ) : (
         <motion.a
@@ -128,18 +164,34 @@ const DockItem: React.FC<DockItemProps> = ({
           aria-label={social.name.toLowerCase()}
           {...commonProps}
         >
-          {social.icon}
+          <span className="transition-transform duration-200 ease-out group-hover:scale-115 group-hover:-translate-y-0.5 group-hover:rotate-[-2deg] flex items-center justify-center">
+            {social.icon}
+          </span>
+          <span
+            className={`w-1 h-1 rounded-full bg-black transition-all duration-200 mt-0.5 ${
+              isHovered ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+            }`}
+          />
         </motion.a>
       )}
     </div>
   );
-}
+};
 
-export const Footer: React.FC<FooterProps> = ({ onEmailClick, onNewsletterClick, currentPath = '/' }) => {
+export const Footer: React.FC<FooterProps> = ({
+  onEmailClick,
+  onNewsletterClick,
+  currentPath = '/',
+  className = '',
+  style,
+}) => {
   const mouseX = useMotionValue(Infinity);
 
   return (
-    <footer className="w-full border-t border-black/10 py-8 px-4 sm:px-8 mt-auto flex flex-col items-center justify-center space-y-6 text-center font-['Arial',sans-serif] lowercase text-black z-30">
+    <footer
+      style={style}
+      className={`w-full border-t border-black/10 py-8 px-4 sm:px-8 mt-auto flex flex-col items-center justify-center space-y-6 text-center font-['Arial',sans-serif] lowercase text-black z-30 transition-colors duration-500 ${className}`}
+    >
       {/* All Available Website Links */}
       <nav
         aria-label="Footer navigation"
@@ -152,6 +204,14 @@ export const Footer: React.FC<FooterProps> = ({ onEmailClick, onNewsletterClick,
           }`}
         >
           home
+        </a>
+        <a
+          href="/discography"
+          className={`transition-opacity hover:opacity-50 ${
+            currentPath === '/discography' ? 'underline underline-offset-4' : ''
+          }`}
+        >
+          discography
         </a>
         <a
           href="/apply"

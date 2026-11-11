@@ -1,6 +1,0 @@
-{
-  "summary":  "Plan to integrate the Beehiiv newsletter embed into an interactive modal popup matching the Drunk Ponies aesthetic, wire header and footer links to trigger the modal, and provide seamless loading and fallback support.",
-  "updatedAt":  "2026-10-21T14:52:38.412740472Z",
-  "requestFeedback":  true,
-  "userFacing":  true
-}

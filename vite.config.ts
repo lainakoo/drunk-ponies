@@ -25,6 +25,11 @@ export default defineConfig(() => {
           target: 'https://subscribe-forms.beehiiv.com',
           changeOrigin: true,
         },
+        '/api/cdn-proxy': {
+          target: 'https://cdn.drunkponies.com',
+          changeOrigin: true,
+          rewrite: (path: string) => path.replace(/^\/api\/cdn-proxy/, ''),
+        },
       },
     },
   };

@@ -9,9 +9,16 @@ import {
 interface HeaderProps {
   currentPath?: string;
   onNewsletterClick?: () => void;
+  className?: string;
+  style?: React.CSSProperties;
 }
 
-export const Header: React.FC<HeaderProps> = ({ currentPath = '/', onNewsletterClick }) => {
+export const Header: React.FC<HeaderProps> = ({
+  currentPath = '/',
+  onNewsletterClick,
+  className = '',
+  style,
+}) => {
   const [isLogoReady, setIsLogoReady] = useState<boolean>(() => isImageDecoded(BRAND_LOGO_URL));
   const [hasLogoError, setHasLogoError] = useState<boolean>(false);
   const logoRef = useRef<HTMLImageElement>(null);
@@ -42,7 +49,12 @@ export const Header: React.FC<HeaderProps> = ({ currentPath = '/', onNewsletterC
   };
 
   return (
-    <header className="w-full border-b border-black/10 bg-white/95 backdrop-blur-xs py-2.5 sm:py-3 px-4 sm:px-5 md:px-8 z-40 flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-2 font-['Arial',sans-serif] lowercase text-black sticky top-0">
+    <header
+      style={style}
+      className={`w-full border-b border-black/10 py-2.5 sm:py-3 px-4 sm:px-5 md:px-8 z-40 flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-2 font-['Arial',sans-serif] lowercase text-black sticky top-0 transition-colors duration-500 ${
+        className || 'bg-white/95 backdrop-blur-xs'
+      }`}
+    >
       {/* Left: Brand Logo from CDN */}
       <div className="flex items-center sm:w-36 md:w-44 shrink-0 order-1">
         <a
@@ -84,7 +96,15 @@ export const Header: React.FC<HeaderProps> = ({ currentPath = '/', onNewsletterC
       </div>
 
       {/* Center: Centered Navigation Links */}
-      <nav className="order-3 sm:order-2 basis-full sm:basis-auto flex items-center justify-center gap-4 sm:gap-4 md:gap-8 sm:flex-1 text-center pt-2 sm:pt-0 border-t border-black/10 sm:border-t-0">
+      <nav className="order-3 sm:order-2 basis-full sm:basis-auto flex items-center justify-center gap-3.5 sm:gap-4 md:gap-7 sm:flex-1 text-center pt-2 sm:pt-0 border-t border-black/10 sm:border-t-0">
+        <a
+          href="/discography"
+          className={`text-xs sm:text-sm font-normal text-black transition-opacity hover:opacity-50 whitespace-nowrap ${
+            currentPath === '/discography' ? 'underline underline-offset-4' : ''
+          }`}
+        >
+          discography
+        </a>
         <a
           href="/apply"
           className={`text-xs sm:text-sm font-normal text-black transition-opacity hover:opacity-50 whitespace-nowrap ${

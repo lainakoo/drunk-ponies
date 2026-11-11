@@ -4,6 +4,9 @@ import { EmailModal } from './components/EmailModal';
 import { NewsletterModal } from './components/NewsletterModal';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import { DiscographyPage } from './components/DiscographyPage';
+import { ReleaseDetailPage } from './components/ReleaseDetailPage';
+import { DISCOGRAPHY_RELEASES } from './data/discography';
 import {
   BIPOLAR_DELUXE_COVER_DIMENSIONS,
   BIPOLAR_DELUXE_COVER_URL,
@@ -50,6 +53,7 @@ const SUCCESS_PATHS = ['/success', '/submitted', '/thank-you', '/thanks', '/appl
 const ABOUT_PATHS = ['/about', '/about-us'];
 const TERMS_PATHS = ['/terms', '/terms-of-service', '/tos'];
 const NEWSLETTER_PATHS = ['/newsletter', '/news'];
+const DISCOGRAPHY_PATHS = ['/discography', '/releases', '/catalog', '/music'];
 
 interface PageSEOConfig {
   title: string;
@@ -607,7 +611,7 @@ function AboutPage() {
                 href="https://www.instagram.com/forthedrunkest"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1 border border-black/20 hover:border-black hover:bg-black hover:text-white transition-all"
+                className="px-2.5 py-1 border border-black/30 hover:border-black bg-white hover:bg-black hover:text-white hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
               >
                 instagram
               </a>
@@ -615,7 +619,7 @@ function AboutPage() {
                 href="https://twitter.com/drunkponies"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1 border border-black/20 hover:border-black hover:bg-black hover:text-white transition-all"
+                className="px-2.5 py-1 border border-black/30 hover:border-black bg-white hover:bg-black hover:text-white hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
               >
                 twitter
               </a>
@@ -623,7 +627,7 @@ function AboutPage() {
                 href="https://youtube.com/@drunkponies"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1 border border-black/20 hover:border-black hover:bg-black hover:text-white transition-all"
+                className="px-2.5 py-1 border border-black/30 hover:border-black bg-white hover:bg-black hover:text-white hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
               >
                 youtube
               </a>
@@ -631,7 +635,7 @@ function AboutPage() {
                 href="https://soundcloud.com/drunkponies"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1 border border-black/20 hover:border-black hover:bg-black hover:text-white transition-all"
+                className="px-2.5 py-1 border border-black/30 hover:border-black bg-white hover:bg-black hover:text-white hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
               >
                 soundcloud
               </a>
@@ -639,7 +643,7 @@ function AboutPage() {
                 href="https://drunkponies.bandcamp.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1 border border-black/20 hover:border-black hover:bg-black hover:text-white transition-all"
+                className="px-2.5 py-1 border border-black/30 hover:border-black bg-white hover:bg-black hover:text-white hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
               >
                 bandcamp
               </a>
@@ -979,6 +983,21 @@ export default function App() {
     }
   }
 
+  // Dynamic Release Detail route handler: /release/:slug or /releases/:slug
+  if (rawPath && (rawPath.startsWith('/release/') || rawPath.startsWith('/releases/'))) {
+    const slug = rawPath.replace(/^\/releases?\//, '').replace(/\/+$/, '');
+    const matchedRelease = DISCOGRAPHY_RELEASES.find(
+      (r) => r.slug.toLowerCase() === slug || r.id.toLowerCase() === slug
+    );
+    if (matchedRelease) {
+      return <ReleaseDetailPage release={matchedRelease} />;
+    }
+  }
+
+  if (rawPath && DISCOGRAPHY_PATHS.includes(rawPath)) {
+    return <DiscographyPage />;
+  }
+
   if (rawPath && ABOUT_PATHS.includes(rawPath)) {
     return <AboutPage />;
   }
@@ -996,6 +1015,13 @@ export default function App() {
   }
 
   useEffect(() => {
+    const isMatchedReleaseRoute =
+      (rawPath.startsWith('/release/') || rawPath.startsWith('/releases/')) &&
+      DISCOGRAPHY_RELEASES.some((r) => {
+        const slug = rawPath.replace(/^\/releases?\//, '').replace(/\/+$/, '');
+        return r.slug.toLowerCase() === slug || r.id.toLowerCase() === slug;
+      });
+
     if (
       rawPath &&
       rawPath !== '' &&
@@ -1004,7 +1030,9 @@ export default function App() {
       !SUCCESS_PATHS.includes(rawPath) &&
       !ABOUT_PATHS.includes(rawPath) &&
       !TERMS_PATHS.includes(rawPath) &&
-      !NEWSLETTER_PATHS.includes(rawPath)
+      !DISCOGRAPHY_PATHS.includes(rawPath) &&
+      !NEWSLETTER_PATHS.includes(rawPath) &&
+      !isMatchedReleaseRoute
     ) {
       setIs404(true);
       updatePageSEO({
