@@ -68,7 +68,7 @@ export const DISCOGRAPHY_RELEASES: ReleaseItem[] = [
     coverUrl: 'https://cdn.drunkponies.com/bipolardeluxe.jpg',
     dominantColor: '#5a5f96',
     label: 'drunk ponies',
-    description: 'the deluxe edition featuring expanded tracks and unreleased recordings.',
+    description: 'deluxe version.',
     streaming: {
       etcPresave: 'https://vyd.co/BipolarDeluxe',
       merch: 'https://shop.drunkponies.com',
