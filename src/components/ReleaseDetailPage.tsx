@@ -64,9 +64,7 @@ export const ReleaseDetailPage: React.FC<ReleaseDetailPageProps> = ({ release })
 
   const effectiveStatus = isReleased ? 'released' : release.status;
 
-  // As of now hide the listen & stream and artist social media on the bipolar page
-  const isBipolarPage = release.slug === 'bipolar-deluxe' || release.id === 'lainako-bipolar-deluxe';
-  const shouldHideStreamingAndSocials = release.hideStreamingAndSocials || isBipolarPage;
+  const shouldHideStreamingAndSocials = Boolean(release.hideStreamingAndSocials);
   const showStreamingAndSocials =
     !shouldHideStreamingAndSocials && Boolean(release.streaming || release.artistSocials);
 
@@ -395,7 +393,7 @@ export const ReleaseDetailPage: React.FC<ReleaseDetailPageProps> = ({ release })
           </div>
         </div>
 
-        {/* Streaming & Social Media Platform Icons Section (Hidden for bipolar as of now) */}
+        {/* Streaming & Social Media Platform Icons Section */}
         {showStreamingAndSocials && (
           <section
             aria-label="listen, stream and social media"

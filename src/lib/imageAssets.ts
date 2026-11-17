@@ -1,16 +1,10 @@
 export const CDN_ORIGIN = 'https://cdn.drunkponies.com';
 export const SPINNING_LOGO_URL = `${CDN_ORIGIN}/spinning.gif`;
 export const BRAND_LOGO_URL = `${CDN_ORIGIN}/logo.png`;
-export const BIPOLAR_DELUXE_COVER_URL = `${CDN_ORIGIN}/bipolardeluxe.jpg`;
 
 export const SPINNING_LOGO_DIMENSIONS = {
   width: 300,
   height: 300,
-} as const;
-
-export const BIPOLAR_DELUXE_COVER_DIMENSIONS = {
-  width: 600,
-  height: 600,
 } as const;
 
 // Intrinsic ratio matches 9152 x 7476 (~1.2242:1) scaled to navbar height

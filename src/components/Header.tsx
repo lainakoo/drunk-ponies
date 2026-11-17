@@ -98,14 +98,6 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Center: Centered Navigation Links */}
       <nav className="order-3 sm:order-2 basis-full sm:basis-auto flex items-center justify-center gap-3.5 sm:gap-4 md:gap-7 sm:flex-1 text-center pt-2 sm:pt-0 border-t border-black/10 sm:border-t-0">
         <a
-          href="/discography"
-          className={`text-xs sm:text-sm font-normal text-black transition-opacity hover:opacity-50 whitespace-nowrap ${
-            currentPath === '/discography' ? 'underline underline-offset-4' : ''
-          }`}
-        >
-          discography
-        </a>
-        <a
           href="/apply"
           className={`text-xs sm:text-sm font-normal text-black transition-opacity hover:opacity-50 whitespace-nowrap ${
             currentPath === '/apply' ? 'underline underline-offset-4' : ''

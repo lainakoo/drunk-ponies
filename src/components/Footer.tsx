@@ -206,14 +206,6 @@ export const Footer: React.FC<FooterProps> = ({
           home
         </a>
         <a
-          href="/discography"
-          className={`transition-opacity hover:opacity-50 ${
-            currentPath === '/discography' ? 'underline underline-offset-4' : ''
-          }`}
-        >
-          discography
-        </a>
-        <a
           href="/apply"
           className={`transition-opacity hover:opacity-50 ${
             currentPath === '/apply' ? 'underline underline-offset-4' : ''
