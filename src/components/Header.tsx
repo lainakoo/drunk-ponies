@@ -56,7 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
       }`}
     >
       {/* Left: Brand Logo from CDN */}
-      <div className="flex items-center lg:w-64 shrink-0 order-1">
+      <div className="flex items-center sm:w-16 md:w-24 shrink-0 order-1">
         <a
           href="/"
           className="relative inline-flex items-center h-7 w-[34px] sm:h-11 sm:w-[54px] hover:opacity-75 transition-opacity"
@@ -141,25 +141,8 @@ export const Header: React.FC<HeaderProps> = ({
         </a>
       </nav>
 
-      {/* Right: Distro & Client Email Login Buttons */}
-      <div className="flex items-center justify-end gap-1.5 sm:gap-2 lg:w-64 shrink-0 order-2 sm:order-3">
-        <a
-          href="https://web.labelcaster.com/signin"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center text-[11px] sm:text-xs font-normal text-black bg-white border border-black px-2.5 py-1.5 sm:px-3.5 sm:py-2 hover:bg-black hover:text-white transition-colors duration-200 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
-        >
-          distro login
-        </a>
-        <a
-          href="https://outlook.com/drunkponies.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center text-[11px] sm:text-xs font-normal text-black bg-white border border-black px-2.5 py-1.5 sm:px-3.5 sm:py-2 hover:bg-black hover:text-white transition-colors duration-200 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
-        >
-          client email login
-        </a>
-      </div>
+      {/* Right Spacer to keep navigation centered on tablet/desktop */}
+      <div className="hidden sm:block sm:w-16 md:w-24 shrink-0 order-3" aria-hidden="true" />
     </header>
   );
 };

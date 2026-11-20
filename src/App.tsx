@@ -4,6 +4,7 @@ import { EmailModal } from './components/EmailModal';
 import { NewsletterModal } from './components/NewsletterModal';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import { PortalPage } from './components/PortalPage';
 import {
   SPINNING_LOGO_DIMENSIONS,
   SPINNING_LOGO_URL,
@@ -43,6 +44,7 @@ const SUCCESS_PATHS = ['/success', '/submitted', '/thank-you', '/thanks', '/appl
 const ABOUT_PATHS = ['/about', '/about-us'];
 const TERMS_PATHS = ['/terms', '/terms-of-service', '/tos'];
 const NEWSLETTER_PATHS = ['/newsletter', '/news'];
+const PORTAL_PATHS = ['/portal', '/portals', '/login', '/logins', '/staff', '/artists'];
 
 interface PageSEOConfig {
   title: string;
@@ -811,6 +813,10 @@ export default function App() {
     return <SubmittedPage dx={dx} dy={dy} />;
   }
 
+  if (rawPath && PORTAL_PATHS.includes(rawPath)) {
+    return <PortalPage />;
+  }
+
   useEffect(() => {
     if (
       rawPath &&
@@ -820,7 +826,8 @@ export default function App() {
       !SUCCESS_PATHS.includes(rawPath) &&
       !ABOUT_PATHS.includes(rawPath) &&
       !TERMS_PATHS.includes(rawPath) &&
-      !NEWSLETTER_PATHS.includes(rawPath)
+      !NEWSLETTER_PATHS.includes(rawPath) &&
+      !PORTAL_PATHS.includes(rawPath)
     ) {
       setIs404(true);
       updatePageSEO({
