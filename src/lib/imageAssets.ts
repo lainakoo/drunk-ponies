@@ -2,6 +2,13 @@ export const CDN_ORIGIN = 'https://cdn.drunkponies.com';
 export const SPINNING_LOGO_URL = `${CDN_ORIGIN}/spinning.gif`;
 export const BRAND_LOGO_URL = `${CDN_ORIGIN}/logo.png`;
 
+// Local website-server fallback assets served from /public/assets/images/
+export const SPINNING_LOGO_FALLBACK_URL = '/assets/images/drunk%20ponies%20spinning.gif';
+export const BRAND_LOGO_FALLBACK_URL = '/assets/images/logo.png';
+
+// ~60 second connection timeout before falling back when the remote image server is unreachable
+export const IMAGE_LOAD_TIMEOUT_MS = 60_000;
+
 export const SPINNING_LOGO_DIMENSIONS = {
   width: 300,
   height: 300,
@@ -15,6 +22,7 @@ export const BRAND_LOGO_DIMENSIONS = {
 
 const decodedImageCache = new Set<string>();
 const inflightPreloads = new Map<string, Promise<void>>();
+const failedPrimaryImageUrls = new Set<string>();
 
 export function isImageDecoded(url: string): boolean {
   return decodedImageCache.has(url);
@@ -22,6 +30,64 @@ export function isImageDecoded(url: string): boolean {
 
 export function markImageDecoded(url: string): void {
   decodedImageCache.add(url);
+}
+
+export function markPrimaryImageFailed(url: string): void {
+  failedPrimaryImageUrls.add(url);
+}
+
+export function hasPrimaryImageFailed(url: string): boolean {
+  return failedPrimaryImageUrls.has(url);
+}
+
+/**
+ * Resolves the local website-server fallback URL for a remote/CDN image URL.
+ */
+export function getFallbackImageUrl(
+  primaryUrl: string,
+  explicitFallback?: string
+): string | undefined {
+  if (explicitFallback && explicitFallback !== primaryUrl) {
+    return explicitFallback;
+  }
+
+  if (
+    primaryUrl === SPINNING_LOGO_URL ||
+    primaryUrl.startsWith(`${CDN_ORIGIN}/spinning.gif`)
+  ) {
+    return SPINNING_LOGO_FALLBACK_URL;
+  }
+
+  if (
+    primaryUrl === BRAND_LOGO_URL ||
+    primaryUrl.startsWith(`${CDN_ORIGIN}/logo.png`)
+  ) {
+    return BRAND_LOGO_FALLBACK_URL;
+  }
+
+  if (primaryUrl.startsWith(`${CDN_ORIGIN}/`)) {
+    const relativePath = primaryUrl.slice(`${CDN_ORIGIN}/`.length).split('?')[0];
+    if (relativePath) {
+      return `/assets/images/${relativePath}`;
+    }
+  }
+
+  return undefined;
+}
+
+/**
+ * Returns the initial image URL to attempt, immediately using the website-server
+ * fallback if the primary CDN URL has already failed or timed out in this session.
+ */
+export function getInitialImageUrl(
+  primaryUrl: string,
+  explicitFallback?: string
+): string {
+  const fallback = getFallbackImageUrl(primaryUrl, explicitFallback);
+  if (fallback && failedPrimaryImageUrls.has(primaryUrl)) {
+    return fallback;
+  }
+  return primaryUrl;
 }
 
 /**
@@ -49,17 +115,20 @@ export function decodeImageElement(img: HTMLImageElement, url: string): Promise<
 }
 
 /**
- * Preloads and decodes an image in the background with deduplication.
+ * Preloads and decodes an image in the background with deduplication,
+ * 60-second connection timeout, and automatic fallback to website-server assets.
  */
 export function preloadImage(
   url: string,
-  priority: 'high' | 'low' | 'auto' = 'low'
+  priority: 'high' | 'low' | 'auto' = 'low',
+  timeoutMs: number = IMAGE_LOAD_TIMEOUT_MS
 ): Promise<void> {
-  if (typeof window === 'undefined' || decodedImageCache.has(url)) {
+  const initialUrl = getInitialImageUrl(url);
+  if (typeof window === 'undefined' || decodedImageCache.has(initialUrl)) {
     return Promise.resolve();
   }
 
-  const existing = inflightPreloads.get(url);
+  const existing = inflightPreloads.get(initialUrl);
   if (existing) {
     return existing;
   }
@@ -71,22 +140,53 @@ export function preloadImage(
       img.fetchPriority = priority;
     }
 
-    const finalize = () => {
-      decodeImageElement(img, url).finally(() => {
-        inflightPreloads.delete(url);
-        resolve();
-      });
+    let settled = false;
+
+    const cleanup = () => {
+      window.clearTimeout(timerId);
+      img.onload = null;
+      img.onerror = null;
+      inflightPreloads.delete(initialUrl);
     };
 
-    img.onload = finalize;
-    img.onerror = () => {
-      inflightPreloads.delete(url);
+    const handleFailure = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+
+      const fallback = getFallbackImageUrl(url);
+      if (initialUrl === url && fallback) {
+        markPrimaryImageFailed(url);
+        preloadImage(fallback, priority, timeoutMs).then(resolve);
+        return;
+      }
+
       resolve();
     };
-    img.src = url;
+
+    const timerId = window.setTimeout(() => {
+      if (img.complete && img.naturalWidth > 0) {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        decodeImageElement(img, initialUrl).finally(resolve);
+        return;
+      }
+      handleFailure();
+    }, timeoutMs);
+
+    img.onload = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      decodeImageElement(img, initialUrl).finally(resolve);
+    };
+
+    img.onerror = handleFailure;
+    img.src = initialUrl;
   });
 
-  inflightPreloads.set(url, promise);
+  inflightPreloads.set(initialUrl, promise);
   return promise;
 }
 
@@ -94,7 +194,8 @@ export function preloadImage(
  * Schedules low-priority background preloading during browser idle time.
  */
 export function scheduleIdlePreload(url: string): () => void {
-  if (typeof window === 'undefined' || decodedImageCache.has(url)) {
+  const targetUrl = getInitialImageUrl(url);
+  if (typeof window === 'undefined' || decodedImageCache.has(targetUrl)) {
     return () => {};
   }
 

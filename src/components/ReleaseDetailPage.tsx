@@ -27,7 +27,7 @@ import { Footer } from './Footer';
 import { EmailModal } from './EmailModal';
 import { NewsletterModal } from './NewsletterModal';
 import { ReleaseItem } from '../data/discography';
-import { decodeImageElement, isImageDecoded } from '../lib/imageAssets';
+import { useResilientImage } from '../lib/useResilientImage';
 import { extractDominantColor } from '../lib/colorExtractor';
 
 interface ReleaseDetailPageProps {
@@ -68,29 +68,20 @@ export const ReleaseDetailPage: React.FC<ReleaseDetailPageProps> = ({ release })
   const showStreamingAndSocials =
     !shouldHideStreamingAndSocials && Boolean(release.streaming || release.artistSocials);
 
-  const [isCoverLoaded, setIsCoverLoaded] = useState<boolean>(() =>
-    isImageDecoded(activeCoverUrl)
-  );
-  const [hasCoverError, setHasCoverError] = useState(false);
-  const coverImgRef = useRef<HTMLImageElement>(null);
+  const {
+    imgRef: coverImgRef,
+    currentSrc: resolvedCoverSrc,
+    isLoaded: isCoverLoaded,
+    hasError: hasCoverError,
+    handleLoad: handleCoverLoad,
+    handleError: handleCoverError,
+  } = useResilientImage({ src: activeCoverUrl });
 
   // SEO Update
   useEffect(() => {
     document.title = `${release.title} by ${release.artist} | drunk ponies`;
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [release.title, release.artist]);
-
-  // Decode active cover image off-thread
-  useEffect(() => {
-    setIsCoverLoaded(isImageDecoded(activeCoverUrl));
-    setHasCoverError(false);
-    const img = coverImgRef.current;
-    if (img && img.complete && img.naturalWidth > 0) {
-      decodeImageElement(img, activeCoverUrl).then(() => {
-        setIsCoverLoaded(true);
-      });
-    }
-  }, [activeCoverUrl]);
 
   // Dynamically extract the most heavily used color on the active cover art for the background
   useEffect(() => {
@@ -256,22 +247,15 @@ export const ReleaseDetailPage: React.FC<ReleaseDetailPageProps> = ({ release })
               ) : (
                 <img
                   ref={coverImgRef}
-                  src={activeCoverUrl}
+                  src={resolvedCoverSrc}
                   alt={`${release.artist} - ${release.title}`}
                   width={400}
                   height={400}
                   loading="eager"
                   decoding="async"
                   fetchPriority="high"
-                  onLoad={(e) => {
-                    decodeImageElement(e.currentTarget, activeCoverUrl).then(() => {
-                      setIsCoverLoaded(true);
-                    });
-                  }}
-                  onError={() => {
-                    setHasCoverError(true);
-                    setIsCoverLoaded(true);
-                  }}
+                  onLoad={handleCoverLoad}
+                  onError={handleCoverError}
                   className={`w-full h-full object-cover transition-opacity duration-300 ${
                     isCoverLoaded ? 'opacity-100' : 'opacity-0'
                   }`}
@@ -862,12 +846,13 @@ export const ReleaseDetailPage: React.FC<ReleaseDetailPageProps> = ({ release })
 
               <div className="aspect-square w-full border border-black bg-neutral-100 overflow-hidden">
                 <img
-                  src={activeCoverUrl}
+                  src={resolvedCoverSrc}
                   alt={`${release.artist} - ${release.title} cover`}
                   width={500}
                   height={500}
                   loading="eager"
                   decoding="async"
+                  onError={handleCoverError}
                   className="w-full h-full object-cover"
                 />
               </div>

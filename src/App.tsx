@@ -5,13 +5,16 @@ import { NewsletterModal } from './components/NewsletterModal';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { PortalPage } from './components/PortalPage';
+import { DistributionPage } from './components/DistributionPage';
+import { PageMeta } from './components/PageMeta';
 import {
   SPINNING_LOGO_DIMENSIONS,
+  SPINNING_LOGO_FALLBACK_URL,
   SPINNING_LOGO_URL,
-  decodeImageElement,
-  isImageDecoded,
   scheduleIdlePreload,
 } from './lib/imageAssets';
+import { useResilientImage } from './lib/useResilientImage';
+import { ThemeToggleButton } from './lib/theme';
 
 const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
   '/twitter': { url: 'https://twitter.com/drunkponies', name: 'Twitter' },
@@ -45,75 +48,7 @@ const ABOUT_PATHS = ['/about', '/about-us'];
 const TERMS_PATHS = ['/terms', '/terms-of-service', '/tos'];
 const NEWSLETTER_PATHS = ['/newsletter', '/news'];
 const PORTAL_PATHS = ['/portal', '/portals', '/login', '/logins', '/staff', '/artists'];
-
-interface PageSEOConfig {
-  title: string;
-  description: string;
-  canonicalPath: string;
-  ogTitle?: string;
-  ogDescription?: string;
-  noindex?: boolean;
-}
-
-function updatePageSEO({
-  title,
-  description,
-  canonicalPath,
-  ogTitle,
-  ogDescription,
-  noindex = false,
-}: PageSEOConfig) {
-  if (typeof document === 'undefined') return;
-
-  document.title = title;
-
-  const baseUrl = 'https://drunkponies.com';
-  const cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
-  const canonicalUrl = `${baseUrl}${cleanPath === '/' ? '/' : cleanPath}`;
-  const imageUrl = SPINNING_LOGO_URL;
-
-  const setMeta = (attr: string, value: string, content: string) => {
-    let el = document.querySelector(`meta[${attr}="${value}"]`);
-    if (!el) {
-      el = document.createElement('meta');
-      el.setAttribute(attr, value);
-      document.head.appendChild(el);
-    }
-    el.setAttribute('content', content);
-  };
-
-  const setLink = (rel: string, href: string) => {
-    let el = document.querySelector(`link[rel="${rel}"]`);
-    if (!el) {
-      el = document.createElement('link');
-      el.setAttribute(rel, rel);
-      document.head.appendChild(el);
-    }
-    el.setAttribute('href', href);
-  };
-
-  setMeta('name', 'description', description);
-  setMeta('name', 'robots', noindex ? 'noindex, follow' : 'index, follow');
-  setLink('canonical', canonicalUrl);
-
-  const displayOgTitle = ogTitle || title;
-  const displayOgDescription = ogDescription || description;
-
-  setMeta('property', 'og:title', displayOgTitle);
-  setMeta('property', 'og:description', displayOgDescription);
-  setMeta('property', 'og:url', canonicalUrl);
-  setMeta('property', 'og:type', 'website');
-  setMeta('property', 'og:site_name', 'Drunk Ponies');
-  setMeta('property', 'og:image', imageUrl);
-  setMeta('property', 'og:image:secure_url', imageUrl);
-  setMeta('property', 'og:image:alt', 'Drunk Ponies spinning logo');
-
-  setMeta('name', 'twitter:title', displayOgTitle);
-  setMeta('name', 'twitter:description', displayOgDescription);
-  setMeta('name', 'twitter:url', canonicalUrl);
-  setMeta('name', 'twitter:image', imageUrl);
-  setMeta('name', 'twitter:image:alt', 'Drunk Ponies spinning logo');
-}
+const DISTRIBUTION_PATHS = ['/distribution', '/distro', '/music-distribution'];
 
 function SubmissionSkeleton() {
   return (
@@ -122,40 +57,40 @@ function SubmissionSkeleton() {
       className="w-full max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-7 animate-pulse font-['Arial',sans-serif] lowercase select-none"
     >
       {/* Form Title & Subtitle Placeholder */}
-      <div className="space-y-3 pb-2 border-b border-black/10">
-        <div className="h-4 w-28 bg-neutral-200" />
-        <div className="h-7 sm:h-8 w-60 sm:w-80 bg-neutral-200" />
-        <div className="h-3.5 w-full max-w-md bg-neutral-100" />
-        <div className="h-3.5 w-4/5 max-w-sm bg-neutral-100" />
+      <div className="space-y-3 pb-2 border-b border-black/10 dark:border-white/25">
+        <div className="h-4 w-28 bg-neutral-200 dark:bg-neutral-800" />
+        <div className="h-7 sm:h-8 w-60 sm:w-80 bg-neutral-200 dark:bg-neutral-800" />
+        <div className="h-3.5 w-full max-w-md bg-neutral-100 dark:bg-neutral-900" />
+        <div className="h-3.5 w-4/5 max-w-sm bg-neutral-100 dark:bg-neutral-900" />
       </div>
 
       {/* Field 1: Name / Artist Handle */}
       <div className="space-y-2">
-        <div className="h-3.5 w-32 bg-neutral-200" />
-        <div className="h-10 sm:h-11 w-full border border-black/10 bg-neutral-50" />
+        <div className="h-3.5 w-32 bg-neutral-200 dark:bg-neutral-800" />
+        <div className="h-10 sm:h-11 w-full border border-black/10 dark:border-white/25 bg-neutral-50 dark:bg-neutral-950" />
       </div>
 
       {/* Field 2: Email / Contact */}
       <div className="space-y-2">
-        <div className="h-3.5 w-40 bg-neutral-200" />
-        <div className="h-10 sm:h-11 w-full border border-black/10 bg-neutral-50" />
+        <div className="h-3.5 w-40 bg-neutral-200 dark:bg-neutral-800" />
+        <div className="h-10 sm:h-11 w-full border border-black/10 dark:border-white/25 bg-neutral-50 dark:bg-neutral-950" />
       </div>
 
       {/* Field 3: Music / Portfolio Links */}
       <div className="space-y-2">
-        <div className="h-3.5 w-48 bg-neutral-200" />
-        <div className="h-10 sm:h-11 w-full border border-black/10 bg-neutral-50" />
+        <div className="h-3.5 w-48 bg-neutral-200 dark:bg-neutral-800" />
+        <div className="h-10 sm:h-11 w-full border border-black/10 dark:border-white/25 bg-neutral-50 dark:bg-neutral-950" />
       </div>
 
       {/* Field 4: Message / Description */}
       <div className="space-y-2">
-        <div className="h-3.5 w-36 bg-neutral-200" />
-        <div className="h-24 w-full border border-black/10 bg-neutral-50" />
+        <div className="h-3.5 w-36 bg-neutral-200 dark:bg-neutral-800" />
+        <div className="h-24 w-full border border-black/10 dark:border-white/25 bg-neutral-50 dark:bg-neutral-950" />
       </div>
 
       {/* Submit Button Placeholder */}
       <div className="pt-2">
-        <div className="h-10 w-32 border border-black/20 bg-neutral-200" />
+        <div className="h-10 w-32 border border-black/20 dark:border-white/40 bg-neutral-200 dark:bg-neutral-800" />
       </div>
     </div>
   );
@@ -167,14 +102,6 @@ function SubmissionsEmbed() {
   const [isIframeLoaded, setIsIframeLoaded] = useState(false);
 
   useEffect(() => {
-    updatePageSEO({
-      title: 'drunk ponies submissions',
-      description: 'Submit your application to join drunk ponies. Official artist and collaborator submissions form.',
-      canonicalPath: '/apply',
-      ogTitle: 'drunk ponies submissions',
-      ogDescription: 'Submit your application to join drunk ponies. Official artist and collaborator submissions form.',
-    });
-
     const script = document.createElement('script');
     script.src = 'https://tally.so/widgets/embed.js';
     script.async = true;
@@ -205,25 +132,35 @@ function SubmissionsEmbed() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white text-black flex flex-col font-['Arial',sans-serif] lowercase selection:bg-black selection:text-white">
+    <div className="min-h-screen bg-white dark:bg-black text-black dark:text-white flex flex-col font-['Arial',sans-serif] lowercase selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-300">
+      <PageMeta
+        title="submissions & applications | drunk ponies"
+        description="submit your music demos, creative portfolio, or collaboration application to drunk ponies independent music label and entertainment company."
+        canonicalPath="/apply"
+        schemaType="ContactPage"
+        breadcrumbs={[
+          { name: 'home', path: '/' },
+          { name: 'applications', path: '/apply' },
+        ]}
+      />
       <Header currentPath="/apply" onNewsletterClick={() => setIsNewsletterModalOpen(true)} />
       <main className="flex-1 w-full flex flex-col items-center justify-start min-h-[calc(100vh-180px)] py-2 sm:py-4 relative">
         {/* Subtle Skeleton Screen Animation */}
         {!isIframeLoaded && (
-          <div className="absolute inset-0 z-10 w-full flex justify-center bg-white transition-opacity duration-300">
+          <div className="absolute inset-0 z-10 w-full flex justify-center bg-white dark:bg-black transition-opacity duration-300">
             <SubmissionSkeleton />
           </div>
         )}
 
         <iframe
-          data-tally-src="https://tally.so/r/dWykAq?transparentBackground=1"
-          src="https://tally.so/r/dWykAq?transparentBackground=1"
+          data-tally-src="https://tally.so/r/jePPga?formEventsForwarding=1"
+          src="https://tally.so/r/jePPga?formEventsForwarding=1"
           width="100%"
           height="100%"
           frameBorder="0"
           marginHeight={0}
           marginWidth={0}
-          title="drunk ponies submissions"
+          title="drunk ponies submission"
           onLoad={() => setIsIframeLoaded(true)}
           className={`w-full flex-1 min-h-[75vh] border-0 transition-opacity duration-500 ${
             isIframeLoaded ? 'opacity-100' : 'opacity-0'
@@ -249,29 +186,17 @@ function SubmissionsEmbed() {
 }
 
 function LogoImage({ className = "", rounded = true }: { className?: string; rounded?: boolean }) {
-  const [isLoaded, setIsLoaded] = useState<boolean>(() => isImageDecoded(SPINNING_LOGO_URL));
-  const [hasError, setHasError] = useState<boolean>(false);
-  const imgRef = React.useRef<HTMLImageElement>(null);
-
-  useEffect(() => {
-    const img = imgRef.current;
-    if (img && img.complete && img.naturalWidth > 0 && !isLoaded) {
-      let active = true;
-      decodeImageElement(img, SPINNING_LOGO_URL).then(() => {
-        if (active) setIsLoaded(true);
-      });
-      return () => {
-        active = false;
-      };
-    }
-  }, [isLoaded]);
-
-  const handleLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    const img = e.currentTarget;
-    decodeImageElement(img, SPINNING_LOGO_URL).then(() => {
-      setIsLoaded(true);
-    });
-  };
+  const {
+    imgRef,
+    currentSrc,
+    isLoaded,
+    hasError,
+    handleLoad,
+    handleError,
+  } = useResilientImage({
+    src: SPINNING_LOGO_URL,
+    fallbackSrc: SPINNING_LOGO_FALLBACK_URL,
+  });
 
   return (
     <div
@@ -280,11 +205,11 @@ function LogoImage({ className = "", rounded = true }: { className?: string; rou
       } flex items-center justify-center ${className}`}
     >
       {!isLoaded && !hasError && (
-        <div className="absolute inset-0 flex items-center justify-center bg-neutral-50/60">
+        <div className="absolute inset-0 flex items-center justify-center bg-neutral-50/60 dark:bg-neutral-950/60">
           <div
             className={`w-1/5 h-1/5 ${
               rounded ? 'rounded-full' : 'rounded'
-            } border-2 border-black/15 border-t-black animate-spin`}
+            } border-2 border-black/15 border-t-black dark:border-white/25 dark:border-t-white animate-spin`}
           />
         </div>
       )}
@@ -292,14 +217,14 @@ function LogoImage({ className = "", rounded = true }: { className?: string; rou
         <div
           className={`w-full h-full ${
             rounded ? 'rounded-full' : ''
-          } border border-black/20 bg-neutral-50 flex items-center justify-center text-xs text-neutral-500`}
+          } border border-black/20 dark:border-white/40 bg-neutral-50 dark:bg-black flex items-center justify-center text-xs text-neutral-500 dark:text-neutral-300`}
         >
           drunk ponies
         </div>
       ) : (
         <img
           ref={imgRef}
-          src={SPINNING_LOGO_URL}
+          src={currentSrc}
           alt="Drunk Ponies"
           width={SPINNING_LOGO_DIMENSIONS.width}
           height={SPINNING_LOGO_DIMENSIONS.height}
@@ -307,10 +232,7 @@ function LogoImage({ className = "", rounded = true }: { className?: string; rou
           decoding="async"
           fetchPriority="high"
           onLoad={handleLoad}
-          onError={() => {
-            setHasError(true);
-            setIsLoaded(true);
-          }}
+          onError={handleError}
           className={`w-full h-full ${
             rounded ? 'object-cover rounded-full' : 'object-contain'
           } transition-opacity duration-300 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
@@ -324,22 +246,22 @@ function AboutPage() {
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
   const [isNewsletterModalOpen, setIsNewsletterModalOpen] = useState(false);
 
-  useEffect(() => {
-    updatePageSEO({
-      title: 'about us | drunk ponies',
-      description: 'drunk ponies is an independent music label and entertainment company started in july of 2026. we aspire to help the aspiring independent music creators and social media influencers that require our work.',
-      canonicalPath: '/about',
-      ogTitle: 'about us | drunk ponies',
-      ogDescription: 'drunk ponies is an independent music label and entertainment company started in july of 2026. we aspire to help the aspiring independent music creators and social media influencers that require our work.',
-    });
-  }, []);
-
   return (
-    <div className="relative min-h-screen bg-white text-black flex flex-col font-['Arial',sans-serif] lowercase selection:bg-black selection:text-white overflow-hidden">
+    <div className="relative min-h-screen bg-white dark:bg-black text-black dark:text-white flex flex-col font-['Arial',sans-serif] lowercase selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black overflow-hidden transition-colors duration-300">
+      <PageMeta
+        title="about us | drunk ponies"
+        description="drunk ponies is an independent music label and entertainment company founded in july 2026 to support independent music creators and influencers."
+        canonicalPath="/about"
+        schemaType="AboutPage"
+        breadcrumbs={[
+          { name: 'home', path: '/' },
+          { name: 'about us', path: '/about' },
+        ]}
+      />
       <Header currentPath="/about" onNewsletterClick={() => setIsNewsletterModalOpen(true)} />
 
       {/* Subtle Grain / Zine Noise Texture Overlay matching site aesthetic */}
-      <div className="fixed inset-0 pointer-events-none z-30 opacity-[0.14] mix-blend-multiply">
+      <div className="fixed inset-0 pointer-events-none z-30 opacity-[0.14] mix-blend-multiply dark:opacity-[0.07] dark:mix-blend-screen">
         <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
           <filter id="noiseFilterAbout">
             <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
@@ -369,7 +291,7 @@ function AboutPage() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="text-sm sm:text-base md:text-lg leading-relaxed text-black max-w-xl mx-auto"
+          className="text-sm sm:text-base md:text-lg leading-relaxed text-black dark:text-white max-w-xl mx-auto"
         >
           drunk ponies is an independent music label and entertainment company started in july of 2026. we aspire to help the aspiring independent music creators and social media influencers that require our work.
         </motion.p>
@@ -379,12 +301,12 @@ function AboutPage() {
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="flex items-center justify-center gap-3 w-40 my-8 text-black/30"
+          className="flex items-center justify-center gap-3 w-40 my-8 text-black/30 dark:text-white/30"
           aria-hidden="true"
         >
-          <span className="h-px bg-black/15 flex-1" />
-          <span className="text-xs font-mono tracking-widest text-black/60 select-none">--</span>
-          <span className="h-px bg-black/15 flex-1" />
+          <span className="h-px bg-black/15 dark:bg-white/30 flex-1" />
+          <span className="text-xs font-mono tracking-widest text-black/60 dark:text-white/70 select-none">--</span>
+          <span className="h-px bg-black/15 dark:bg-white/30 flex-1" />
         </motion.div>
 
         {/* Prominently Separated Contact Section Box */}
@@ -393,13 +315,13 @@ function AboutPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
           aria-label="contact section"
-          className="w-full max-w-lg border border-black p-6 sm:p-7 bg-white/90 backdrop-blur-xs flex flex-col items-center space-y-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] text-center"
+          className="w-full max-w-lg border border-black dark:border-white p-6 sm:p-7 bg-white/90 dark:bg-black/95 backdrop-blur-xs flex flex-col items-center space-y-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)] text-center"
         >
-          <div className="inline-block border border-black px-2.5 py-0.5 text-[11px] font-normal tracking-wide bg-black text-white">
+          <div className="inline-block border border-black dark:border-white px-2.5 py-0.5 text-[11px] font-normal tracking-wide bg-black dark:bg-white text-white dark:text-black">
             contact:
           </div>
 
-          <p className="text-xs sm:text-sm md:text-base leading-relaxed text-black max-w-md">
+          <p className="text-xs sm:text-sm md:text-base leading-relaxed text-black dark:text-white max-w-md">
             if you'd like to work with us, please reach out to us in our social media or email us at
           </p>
 
@@ -408,7 +330,7 @@ function AboutPage() {
             <button
               type="button"
               onClick={() => setIsEmailModalOpen(true)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-black px-5 py-2.5 text-xs sm:text-sm font-normal text-black bg-white hover:bg-black hover:text-white transition-all duration-200 cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[1px] active:translate-y-[1px]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-black dark:border-white px-5 py-2.5 text-xs sm:text-sm font-normal text-black dark:text-white bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all duration-200 cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,1)] active:shadow-none active:translate-x-[1px] active:translate-y-[1px]"
             >
               <span>contact@drunkponies.com</span>
               <span className="text-xs">↗</span>
@@ -416,8 +338,8 @@ function AboutPage() {
           </div>
 
           {/* Quick Social Reachout Links */}
-          <div className="pt-3 border-t border-black/10 w-full flex flex-col items-center gap-2">
-            <span className="text-[11px] text-neutral-500 font-normal">
+          <div className="pt-3 border-t border-black/15 dark:border-white/25 w-full flex flex-col items-center gap-2">
+            <span className="text-[11px] text-neutral-500 dark:text-neutral-300 font-normal">
               or connect via social media:
             </span>
             <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
@@ -425,7 +347,7 @@ function AboutPage() {
                 href="https://www.instagram.com/forthedrunkest"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1 border border-black/30 hover:border-black bg-white hover:bg-black hover:text-white hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
+                className="px-2.5 py-1 border border-black/30 dark:border-white/60 hover:border-black dark:hover:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:hover:shadow-[2px_2px_0px_0px_rgba(255,255,255,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
               >
                 instagram
               </a>
@@ -433,7 +355,7 @@ function AboutPage() {
                 href="https://twitter.com/drunkponies"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1 border border-black/30 hover:border-black bg-white hover:bg-black hover:text-white hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
+                className="px-2.5 py-1 border border-black/30 dark:border-white/60 hover:border-black dark:hover:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:hover:shadow-[2px_2px_0px_0px_rgba(255,255,255,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
               >
                 twitter
               </a>
@@ -441,7 +363,7 @@ function AboutPage() {
                 href="https://youtube.com/@drunkponies"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1 border border-black/30 hover:border-black bg-white hover:bg-black hover:text-white hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
+                className="px-2.5 py-1 border border-black/30 dark:border-white/60 hover:border-black dark:hover:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:hover:shadow-[2px_2px_0px_0px_rgba(255,255,255,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
               >
                 youtube
               </a>
@@ -449,7 +371,7 @@ function AboutPage() {
                 href="https://soundcloud.com/drunkponies"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1 border border-black/30 hover:border-black bg-white hover:bg-black hover:text-white hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
+                className="px-2.5 py-1 border border-black/30 dark:border-white/60 hover:border-black dark:hover:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:hover:shadow-[2px_2px_0px_0px_rgba(255,255,255,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
               >
                 soundcloud
               </a>
@@ -457,7 +379,7 @@ function AboutPage() {
                 href="https://drunkponies.bandcamp.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1 border border-black/30 hover:border-black bg-white hover:bg-black hover:text-white hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
+                className="px-2.5 py-1 border border-black/30 dark:border-white/60 hover:border-black dark:hover:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:hover:shadow-[2px_2px_0px_0px_rgba(255,255,255,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
               >
                 bandcamp
               </a>
@@ -489,22 +411,42 @@ function TermsPage() {
   const [isNewsletterModalOpen, setIsNewsletterModalOpen] = useState(false);
 
   useEffect(() => {
-    updatePageSEO({
-      title: 'terms of service | drunk ponies',
-      description: 'terms of service for drunk ponies / for the drunkest. read our policies on music submissions, intellectual property, merchandise, and services.',
-      canonicalPath: '/terms',
-      ogTitle: 'terms of service | drunk ponies',
-      ogDescription: 'terms of service for drunk ponies / for the drunkest. read our policies on music submissions, intellectual property, merchandise, and services.',
-    });
-    return scheduleIdlePreload(SPINNING_LOGO_URL);
+    const cancelPreload = scheduleIdlePreload(SPINNING_LOGO_URL);
+    const hash = typeof window !== 'undefined' ? window.location.hash.replace(/^#/, '') : '';
+    if (hash) {
+      setTimeout(() => {
+        const el = document.getElementById(hash);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
+    }
+    return cancelPreload;
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-white text-black flex flex-col font-['Arial',sans-serif] lowercase selection:bg-black selection:text-white overflow-hidden">
+    <div className="relative min-h-screen bg-white dark:bg-black text-black dark:text-white flex flex-col font-['Arial',sans-serif] lowercase selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black overflow-hidden transition-colors duration-300">
+      <PageMeta
+        title="terms of service | drunk ponies"
+        description="read the drunk ponies terms of service covering music submissions, creator rights, intellectual property, store purchases, and liability policies."
+        canonicalPath="/terms"
+        schemaType="WebPage"
+        breadcrumbs={[
+          { name: 'home', path: '/' },
+          { name: 'terms of service', path: '/terms' },
+        ]}
+        structuredData={{
+          about: {
+            '@type': 'Thing',
+            name: 'Terms of Service',
+          },
+          datePublished: '2026-07-01',
+        }}
+      />
       <Header currentPath="/terms" onNewsletterClick={() => setIsNewsletterModalOpen(true)} />
 
       {/* Subtle Grain / Zine Noise Texture Overlay */}
-      <div className="fixed inset-0 pointer-events-none z-30 opacity-[0.14] mix-blend-multiply">
+      <div className="fixed inset-0 pointer-events-none z-30 opacity-[0.14] mix-blend-multiply dark:opacity-[0.07] dark:mix-blend-screen">
         <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
           <filter id="noiseFilterTerms">
             <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
@@ -520,22 +462,22 @@ function TermsPage() {
         className="relative z-10 flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 py-10 sm:py-16 flex flex-col space-y-8"
       >
         {/* Header Title */}
-        <div className="border-b border-black pb-4 space-y-2">
-          <div className="inline-block border border-black px-2 py-0.5 text-[11px] font-normal tracking-wide">
+        <div className="border-b border-black dark:border-white pb-4 space-y-2">
+          <div className="inline-block border border-black dark:border-white text-black dark:text-white px-2 py-0.5 text-[11px] font-normal tracking-wide">
             legal
           </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-normal tracking-tight">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-normal tracking-tight text-black dark:text-white">
             terms of service
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 font-normal">
+          <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 font-normal">
             effective date: july 2026 · drunk ponies
           </p>
         </div>
 
         {/* Terms Sections */}
-        <div className="space-y-6 text-xs sm:text-sm leading-relaxed text-neutral-800">
-          <section className="space-y-2">
-            <h2 className="text-sm sm:text-base font-normal text-black underline underline-offset-4">
+        <div className="space-y-6 text-xs sm:text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">
+          <section id="overview" className="space-y-2 scroll-mt-24">
+            <h2 className="text-sm sm:text-base font-normal text-black dark:text-white underline underline-offset-4">
               1. overview & acceptance
             </h2>
             <p>
@@ -543,14 +485,14 @@ function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-2">
-            <h2 className="text-sm sm:text-base font-normal text-black underline underline-offset-4">
+          <section id="submissions" className="space-y-2 scroll-mt-24">
+            <h2 className="text-sm sm:text-base font-normal text-black dark:text-white underline underline-offset-4">
               2. music submissions & creator materials
             </h2>
             <p>
               when submitting music, audio tracks, stems, lyrics, artwork, press kits, or collaboration proposals via our submissions portal or direct communications:
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-neutral-700">
+            <ul className="list-disc pl-5 space-y-1.5 text-neutral-700 dark:text-neutral-300">
               <li>
                 you represent and warrant that you are the sole creator and copyright owner of the submitted materials, or have obtained all necessary licenses, releases, and permissions from all contributors and rights holders.
               </li>
@@ -566,8 +508,8 @@ function TermsPage() {
             </ul>
           </section>
 
-          <section className="space-y-2">
-            <h2 className="text-sm sm:text-base font-normal text-black underline underline-offset-4">
+          <section id="ip" className="space-y-2 scroll-mt-24">
+            <h2 className="text-sm sm:text-base font-normal text-black dark:text-white underline underline-offset-4">
               3. intellectual property rights
             </h2>
             <p>
@@ -575,8 +517,8 @@ function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-2">
-            <h2 className="text-sm sm:text-base font-normal text-black underline underline-offset-4">
+          <section id="newsletter-store" className="space-y-2 scroll-mt-24">
+            <h2 className="text-sm sm:text-base font-normal text-black dark:text-white underline underline-offset-4">
               4. newsletter, store & communications
             </h2>
             <p>
@@ -584,8 +526,8 @@ function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-2">
-            <h2 className="text-sm sm:text-base font-normal text-black underline underline-offset-4">
+          <section id="third-party" className="space-y-2 scroll-mt-24">
+            <h2 className="text-sm sm:text-base font-normal text-black dark:text-white underline underline-offset-4">
               5. third-party services & links
             </h2>
             <p>
@@ -593,8 +535,8 @@ function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-2">
-            <h2 className="text-sm sm:text-base font-normal text-black underline underline-offset-4">
+          <section id="liability" className="space-y-2 scroll-mt-24">
+            <h2 className="text-sm sm:text-base font-normal text-black dark:text-white underline underline-offset-4">
               6. limitation of liability & disclaimer
             </h2>
             <p>
@@ -602,8 +544,8 @@ function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-2">
-            <h2 className="text-sm sm:text-base font-normal text-black underline underline-offset-4">
+          <section id="updates" className="space-y-2 scroll-mt-24">
+            <h2 className="text-sm sm:text-base font-normal text-black dark:text-white underline underline-offset-4">
               7. updates to terms
             </h2>
             <p>
@@ -611,8 +553,8 @@ function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-2 border-t border-black/10 pt-4">
-            <h2 className="text-sm sm:text-base font-normal text-black">
+          <section className="space-y-2 border-t border-black/15 dark:border-white/25 pt-4">
+            <h2 className="text-sm sm:text-base font-normal text-black dark:text-white">
               contact us
             </h2>
             <p>
@@ -620,7 +562,7 @@ function TermsPage() {
               <button
                 type="button"
                 onClick={() => setIsEmailModalOpen(true)}
-                className="underline underline-offset-4 hover:opacity-50 transition-opacity cursor-pointer inline font-normal text-black"
+                className="underline underline-offset-4 hover:opacity-50 transition-opacity cursor-pointer inline font-normal text-black dark:text-white"
               >
                 contact@drunkponies.com
               </button>
@@ -652,26 +594,27 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
   const [isNewsletterModalOpen, setIsNewsletterModalOpen] = useState(false);
 
-  useEffect(() => {
-    updatePageSEO({
-      title: 'drunk ponies - submission received',
-      description: 'Your application to drunk ponies has been submitted successfully. We review all submissions carefully.',
-      canonicalPath: '/success',
-      ogTitle: 'drunk ponies - submission received',
-      ogDescription: 'Your application to drunk ponies has been submitted successfully. We review all submissions carefully.',
-      noindex: true,
-    });
-  }, []);
-
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="relative min-h-screen bg-white text-black flex flex-col items-center justify-center p-4 sm:p-12 selection:bg-black selection:text-white overflow-hidden font-['Arial',sans-serif] lowercase"
+      className="relative min-h-screen bg-white dark:bg-black text-black dark:text-white flex flex-col items-center justify-center p-4 sm:p-12 selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black overflow-hidden font-['Arial',sans-serif] lowercase transition-colors duration-300"
     >
+      <PageMeta
+        title="submission received | drunk ponies"
+        description="your application to drunk ponies has been received successfully. our label team reviews every artist and creator submission carefully."
+        canonicalPath="/success"
+        noindex={true}
+        nofollow={false}
+        schemaType="WebPage"
+      />
+      <div className="fixed top-4 right-4 z-40">
+        <ThemeToggleButton />
+      </div>
+
       {/* Subtle Grain / Zine Noise Texture Overlay */}
-      <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.14] mix-blend-multiply">
+      <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.14] mix-blend-multiply dark:opacity-[0.07] dark:mix-blend-screen">
         <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
           <filter id="noiseFilterSuccess">
             <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
@@ -684,7 +627,7 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center justify-center text-center space-y-6 sm:space-y-8 font-['Arial',sans-serif] lowercase text-black"
+        className="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center justify-center text-center space-y-6 sm:space-y-8 font-['Arial',sans-serif] lowercase text-black dark:text-white"
       >
         {/* Navigation Action Buttons Above Logo */}
         <motion.div
@@ -695,14 +638,14 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
         >
           <a
             href="/"
-            className="inline-block text-xs sm:text-sm font-normal text-black border border-black px-4 py-2 hover:bg-black hover:text-white transition-all duration-200"
+            className="inline-block text-xs sm:text-sm font-normal text-black dark:text-white border border-black dark:border-white px-4 py-2 bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all duration-200"
           >
             ← back to home
           </a>
           <button
             type="button"
             onClick={() => setIsNewsletterModalOpen(true)}
-            className="inline-block text-xs sm:text-sm font-normal text-black border border-black px-4 py-2 hover:bg-black hover:text-white transition-all duration-200 cursor-pointer"
+            className="inline-block text-xs sm:text-sm font-normal text-black dark:text-white border border-black dark:border-white px-4 py-2 bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all duration-200 cursor-pointer"
           >
             newsletter
           </button>
@@ -710,7 +653,7 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
             href="https://shop.drunkponies.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block text-xs sm:text-sm font-normal text-black border border-black px-4 py-2 hover:bg-black hover:text-white transition-all duration-200"
+            className="inline-block text-xs sm:text-sm font-normal text-black dark:text-white border border-black dark:border-white px-4 py-2 bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all duration-200"
           >
             store
           </a>
@@ -734,13 +677,13 @@ function SubmittedPage({ dx, dy }: { dx: any; dy: any }) {
           transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
           className="space-y-2 max-w-md mx-auto px-4"
         >
-          <div className="inline-block border border-black text-black text-[11px] font-normal px-2.5 py-0.5 mb-1">
+          <div className="inline-block border border-black dark:border-white text-black dark:text-white text-[11px] font-normal px-2.5 py-0.5 mb-1">
             submission received
           </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-normal tracking-tight">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-normal tracking-tight text-black dark:text-white">
             thank you
           </h1>
-          <p className="text-xs sm:text-sm font-normal text-black leading-relaxed">
+          <p className="text-xs sm:text-sm font-normal text-black dark:text-neutral-200 leading-relaxed">
             your application has been successfully submitted. we review all submissions carefully and will reach out if it's a match.
           </p>
         </motion.div>
@@ -817,6 +760,10 @@ export default function App() {
     return <PortalPage />;
   }
 
+  if (rawPath && DISTRIBUTION_PATHS.includes(rawPath)) {
+    return <DistributionPage />;
+  }
+
   useEffect(() => {
     if (
       rawPath &&
@@ -827,25 +774,10 @@ export default function App() {
       !ABOUT_PATHS.includes(rawPath) &&
       !TERMS_PATHS.includes(rawPath) &&
       !NEWSLETTER_PATHS.includes(rawPath) &&
-      !PORTAL_PATHS.includes(rawPath)
+      !PORTAL_PATHS.includes(rawPath) &&
+      !DISTRIBUTION_PATHS.includes(rawPath)
     ) {
       setIs404(true);
-      updatePageSEO({
-        title: '404 - page not found | drunk ponies',
-        description: 'The requested page could not be found on drunk ponies.',
-        canonicalPath: window.location.pathname,
-        ogTitle: '404 - page not found | drunk ponies',
-        ogDescription: 'The requested page could not be found on drunk ponies.',
-        noindex: true,
-      });
-    } else if (!rawPath || rawPath === '') {
-      updatePageSEO({
-        title: 'drunk ponies',
-        description: 'official landing page for drunk ponies label with music, releases, newsletter, and submissions.',
-        canonicalPath: '/',
-        ogTitle: 'drunk ponies',
-        ogDescription: 'official landing page for drunk ponies label with music, releases, newsletter, and submissions.',
-      });
     }
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -862,9 +794,21 @@ export default function App() {
 
   if (is404) {
     return (
-      <div className="relative min-h-screen bg-white text-black flex flex-col items-center justify-center p-4 sm:p-12 selection:bg-black selection:text-white overflow-hidden font-['Arial',sans-serif] lowercase">
+      <div className="relative min-h-screen bg-white dark:bg-black text-black dark:text-white flex flex-col items-center justify-center p-4 sm:p-12 selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black overflow-hidden font-['Arial',sans-serif] lowercase transition-colors duration-300">
+        <PageMeta
+          title="404 - page not found | drunk ponies"
+          description="the requested page could not be found on drunk ponies. return to the main label homepage for store, newsletter, and creator applications."
+          canonicalPath={typeof window !== 'undefined' ? window.location.pathname : '/404'}
+          noindex={true}
+          nofollow={true}
+          schemaType="WebPage"
+        />
+        <div className="fixed top-4 right-4 z-40">
+          <ThemeToggleButton />
+        </div>
+
         {/* Subtle Grain / Zine Noise Texture Overlay */}
-        <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.14] mix-blend-multiply">
+        <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.14] mix-blend-multiply dark:opacity-[0.07] dark:mix-blend-screen">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <filter id="noiseFilter404">
               <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
@@ -873,7 +817,7 @@ export default function App() {
           </svg>
         </div>
 
-        <main className="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center justify-center text-center space-y-6 sm:space-y-8 font-['Arial',sans-serif] lowercase text-black">
+        <main className="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center justify-center text-center space-y-6 sm:space-y-8 font-['Arial',sans-serif] lowercase text-black dark:text-white">
           {/* Back Button Link Above Logo */}
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -883,7 +827,7 @@ export default function App() {
           >
             <a
               href="/"
-              className="inline-block text-xs sm:text-sm font-normal text-black border border-black px-4 py-2 hover:bg-black hover:text-white transition-all duration-200"
+              className="inline-block text-xs sm:text-sm font-normal text-black dark:text-white border border-black dark:border-white bg-white dark:bg-black px-4 py-2 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all duration-200"
             >
               ← back to home
             </a>
@@ -907,10 +851,10 @@ export default function App() {
             transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
             className="space-y-1"
           >
-            <h1 className="text-4xl sm:text-6xl font-normal">
+            <h1 className="text-4xl sm:text-6xl font-normal text-black dark:text-white">
               404
             </h1>
-            <p className="text-xs sm:text-sm font-normal text-black">
+            <p className="text-xs sm:text-sm font-normal text-black dark:text-neutral-300">
               page not found
             </p>
           </motion.div>
@@ -924,12 +868,18 @@ export default function App() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="relative min-h-screen bg-white text-black flex flex-col items-center selection:bg-black selection:text-white overflow-x-hidden font-['Arial',sans-serif] lowercase"
+      className="relative min-h-screen bg-white dark:bg-black text-black dark:text-white flex flex-col items-center selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black overflow-x-hidden font-['Arial',sans-serif] lowercase transition-colors duration-300"
     >
+      <PageMeta
+        title="drunk ponies | independent music label"
+        description="official landing page for drunk ponies, an independent music label and entertainment company featuring merchandise, newsletter, and submissions."
+        canonicalPath="/"
+        schemaType="WebSite"
+      />
       <Header currentPath="/" onNewsletterClick={() => setIsNewsletterModalOpen(true)} />
 
       {/* Subtle Grain / Zine Noise Texture Overlay */}
-      <div className="fixed inset-0 pointer-events-none z-30 opacity-[0.14] mix-blend-multiply">
+      <div className="fixed inset-0 pointer-events-none z-30 opacity-[0.14] mix-blend-multiply dark:opacity-[0.07] dark:mix-blend-screen">
         <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
           <filter id="noiseFilter">
             <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
@@ -942,7 +892,7 @@ export default function App() {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-2xl mx-auto flex-1 flex flex-col items-center justify-center text-center space-y-6 sm:space-y-8 font-['Arial',sans-serif] lowercase text-black p-4 sm:p-12"
+        className="relative z-10 w-full max-w-2xl mx-auto flex-1 flex flex-col items-center justify-center text-center space-y-6 sm:space-y-8 font-['Arial',sans-serif] lowercase text-black dark:text-white p-4 sm:p-12"
       >
         {/* Centered Circular Pony Logo with subtle in-place breathing animation on scroll (stays in place without moving) */}
         <motion.div

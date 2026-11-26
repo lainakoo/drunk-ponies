@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
-<title>drunk ponies submissions</title>
+<title>drunk ponies submission</title>
 <meta name="description" content="Submit your application to join drunk ponies. Official artist and collaborator submissions form." />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="https://drunkponies.com/apply" />
@@ -142,7 +142,7 @@
 <body>
   <header>
     <div class="logo-box">
-      <a href="/"><img src="https://cdn.drunkponies.com/logo.png" alt="drunk ponies logo" width="135" height="110" loading="eager" decoding="async" fetchpriority="high" /></a>
+      <a href="/"><img id="apply-brand-logo" src="https://cdn.drunkponies.com/logo.png" data-fallback="/assets/images/logo.png" alt="drunk ponies logo" width="135" height="110" loading="eager" decoding="async" fetchpriority="high" /></a>
     </div>
     <nav>
       <a href="/apply" class="active">applications</a>
@@ -162,7 +162,7 @@
       <div style="height: 42px; width: 100%; border: 1px solid rgba(0,0,0,0.1); background: #fafafa;"></div>
       <div style="height: 90px; width: 100%; border: 1px solid rgba(0,0,0,0.1); background: #fafafa;"></div>
     </div>
-    <iframe data-tally-src="https://tally.so/r/dWykAq?transparentBackground=1" src="https://tally.so/r/dWykAq?transparentBackground=1" width="100%" height="100%" frameborder="0" marginheight="0" marginwidth="0" title="drunk ponies submissions" onload="document.getElementById('skeleton')?.remove(); this.style.opacity='1';" style="opacity: 0; transition: opacity 0.5s ease;"></iframe>
+    <iframe data-tally-src="https://tally.so/r/jePPga?formEventsForwarding=1" src="https://tally.so/r/jePPga?formEventsForwarding=1" width="100%" height="100%" frameborder="0" marginheight="0" marginwidth="0" title="drunk ponies submission" onload="document.getElementById('skeleton')?.remove(); this.style.opacity='1';" style="opacity: 0; transition: opacity 0.5s ease;"></iframe>
   </main>
 
   <footer>
@@ -177,5 +177,26 @@
     </nav>
     <div class="copy">© 2026 drunk ponies / for the drunkest</div>
   </footer>
+  <script>
+    (function() {
+      var img = document.getElementById('apply-brand-logo');
+      if (!img) return;
+      var fallback = img.getAttribute('data-fallback');
+      var switched = false;
+      function useFallback() {
+        if (switched || !fallback) return;
+        switched = true;
+        img.src = fallback;
+      }
+      var timer = setTimeout(function() {
+        if (!img.complete || img.naturalWidth === 0) useFallback();
+      }, 60000);
+      img.addEventListener('load', function() { clearTimeout(timer); });
+      img.addEventListener('error', function() {
+        clearTimeout(timer);
+        useFallback();
+      });
+    })();
+  </script>
 </body>
 </html>

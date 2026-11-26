@@ -74,7 +74,7 @@
     </div>
 
     <div class="w-[50vw] h-[50vw] max-w-[240px] max-h-[240px] sm:w-60 sm:h-60 md:w-68 md:h-68 rounded-full overflow-hidden select-none mx-auto shrink-0">
-      <img src="https://cdn.drunkponies.com/spinning.gif" alt="Drunk Ponies" width="300" height="300" loading="eager" decoding="async" fetchpriority="high" class="w-full h-full object-cover rounded-full" />
+      <img id="success-spinning-logo" src="https://cdn.drunkponies.com/spinning.gif" data-fallback="/assets/images/drunk%20ponies%20spinning.gif" alt="Drunk Ponies" width="300" height="300" loading="eager" decoding="async" fetchpriority="high" class="w-full h-full object-cover rounded-full" />
     </div>
 
     <div class="space-y-3 max-w-xl mx-auto px-4">
@@ -89,5 +89,26 @@
       </p>
     </div>
   </main>
+  <script>
+    (function() {
+      var img = document.getElementById('success-spinning-logo');
+      if (!img) return;
+      var fallback = img.getAttribute('data-fallback');
+      var switched = false;
+      function useFallback() {
+        if (switched || !fallback) return;
+        switched = true;
+        img.src = fallback;
+      }
+      var timer = setTimeout(function() {
+        if (!img.complete || img.naturalWidth === 0) useFallback();
+      }, 60000);
+      img.addEventListener('load', function() { clearTimeout(timer); });
+      img.addEventListener('error', function() {
+        clearTimeout(timer);
+        useFallback();
+      });
+    })();
+  </script>
 </body>
 </html>

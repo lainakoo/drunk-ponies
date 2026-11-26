@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --header-bg: #ffffff;
@@ -6,9 +7,20 @@
   --page-bg: #ffffff;
 }
 
+.dark {
+  --header-bg: #000000;
+  --footer-bg: #000000;
+  --page-bg: #000000;
+}
+
 html {
   background-color: var(--header-bg, #ffffff);
   min-height: 100%;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 body {
@@ -17,6 +29,10 @@ body {
   color: #000000;
   min-height: 100%;
   position: relative;
+}
+
+.dark body {
+  color: #ffffff;
 }
 
 /* Seamless fixed top overscroll extension matching header color */
@@ -62,3 +78,9 @@ body::after {
   background: #000000;
 }
 
+.dark ::-webkit-scrollbar-track {
+  background: #000000;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #ffffff;
+}

@@ -416,7 +416,7 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
       {isOpen && (
         <div
           id="newsletter-modal-backdrop"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-xs"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -429,7 +429,7 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative bg-white border border-black p-6 sm:p-7 max-w-lg w-full shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] text-left font-['Arial',sans-serif] lowercase text-black max-h-[90vh] overflow-y-auto"
+            className="relative bg-white dark:bg-black border border-black dark:border-white p-6 sm:p-7 max-w-lg w-full shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,1)] text-left font-['Arial',sans-serif] lowercase text-black dark:text-white max-h-[90vh] overflow-y-auto"
           >
             {/* Close Button */}
             <button
@@ -437,23 +437,23 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
               id="close-newsletter-modal-btn"
               onClick={onClose}
               aria-label="Close newsletter modal"
-              className="absolute top-4 right-4 p-1.5 border border-black bg-white hover:bg-black hover:text-white transition-colors cursor-pointer"
+              className="absolute top-4 right-4 p-1.5 border border-black dark:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
             {/* Header Badge & Title */}
             <div className="mb-4 pr-8">
-              <span className="inline-block border border-black text-black text-[11px] font-normal px-2 py-0.5 mb-2 bg-neutral-50">
+              <span className="inline-block border border-black dark:border-white text-black dark:text-white text-[11px] font-normal px-2 py-0.5 mb-2 bg-neutral-50 dark:bg-neutral-950">
                 newsletter
               </span>
               <h2
                 id="newsletter-modal-title"
-                className="text-xl sm:text-2xl font-normal text-black tracking-tight"
+                className="text-xl sm:text-2xl font-normal text-black dark:text-white tracking-tight"
               >
                 subscribe to drunk ponies
               </h2>
-              <p className="text-xs sm:text-sm text-neutral-600 mt-1 leading-relaxed">
+              <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 mt-1 leading-relaxed">
                 get official label announcements, releases, and updates delivered straight to your inbox.
               </p>
             </div>
@@ -465,31 +465,31 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25 }}
-                  className="border border-black p-5 bg-neutral-50 space-y-3"
+                  className="border border-black dark:border-white p-5 bg-neutral-50 dark:bg-neutral-950 space-y-3"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center justify-center w-5 h-5 bg-black text-white text-xs border border-black">
+                    <span className="inline-flex items-center justify-center w-5 h-5 bg-black dark:bg-white text-white dark:text-black text-xs border border-black dark:border-white">
                       <Check className="w-3.5 h-3.5" />
                     </span>
-                    <span className="text-sm font-normal text-black">
+                    <span className="text-sm font-normal text-black dark:text-white">
                       check your inbox!
                     </span>
                   </div>
-                  <p className="text-xs text-neutral-700 leading-relaxed">
+                  <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
                     we've sent a verification link to your email. please click the link to confirm your subscription.
                   </p>
                   <div className="pt-1 flex items-center gap-2">
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="text-xs border border-black px-3 py-1.5 bg-white hover:bg-black hover:text-white transition-colors cursor-pointer"
+                      className="text-xs border border-black dark:border-white px-3 py-1.5 bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer"
                     >
                       subscribe another email
                     </button>
                     <button
                       type="button"
                       onClick={onClose}
-                      className="text-xs border border-black px-3 py-1.5 bg-black text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+                      className="text-xs border border-black dark:border-white px-3 py-1.5 bg-black dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors cursor-pointer"
                     >
                       done
                     </button>
@@ -501,10 +501,10 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
                   {!isHandshakeComplete && !error && (
                     <div
                       aria-hidden="true"
-                      className="w-full h-12 border border-black/20 bg-neutral-100 animate-pulse flex items-center justify-between px-4"
+                      className="w-full h-12 border border-black/20 dark:border-white/30 bg-neutral-100 dark:bg-neutral-900 animate-pulse flex items-center justify-between px-4"
                     >
-                      <div className="h-3 w-36 bg-neutral-200" />
-                      <div className="h-6 w-20 bg-neutral-200" />
+                      <div className="h-3 w-36 bg-neutral-200 dark:bg-neutral-800" />
+                      <div className="h-6 w-20 bg-neutral-200 dark:bg-neutral-800" />
                     </div>
                   )}
 
@@ -532,7 +532,7 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
                             });
                           }
                         }}
-                        className="w-full h-16 block border-0 overflow-hidden bg-transparent"
+                        className="w-full h-16 block border-0 overflow-hidden bg-transparent dark:invert"
                       />
                     </div>
                   )}
@@ -546,11 +546,11 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.2 }}
-                      className="border border-black p-4 bg-neutral-50 space-y-3 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
+                      className="border border-black dark:border-white p-4 bg-neutral-50 dark:bg-neutral-950 space-y-3 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,1)]"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2 text-xs sm:text-sm text-black font-normal">
-                          <span className="inline-flex items-center justify-center w-5 h-5 bg-black text-white shrink-0">
+                        <div className="flex items-center gap-2 text-xs sm:text-sm text-black dark:text-white font-normal">
+                          <span className="inline-flex items-center justify-center w-5 h-5 bg-black dark:bg-white text-white dark:text-black shrink-0">
                             <AlertCircle className="w-3.5 h-3.5" />
                           </span>
                           <span>{error.title}</span>
@@ -560,14 +560,14 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
                             type="button"
                             onClick={() => setError(null)}
                             aria-label="Dismiss error message"
-                            className="p-0.5 text-neutral-500 hover:text-black transition-colors cursor-pointer"
+                            className="p-0.5 text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
                         )}
                       </div>
 
-                      <p className="text-xs text-neutral-700 leading-relaxed">
+                      <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
                         {error.message}
                       </p>
 
@@ -576,7 +576,7 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
                           type="button"
                           id="newsletter-retry-btn"
                           onClick={handleRetry}
-                          className="inline-flex items-center gap-1.5 text-xs border border-black bg-white text-black px-3 py-1.5 hover:bg-black hover:text-white transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs border border-black dark:border-white bg-white dark:bg-black text-black dark:text-white px-3 py-1.5 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer"
                         >
                           <RotateCcw className="w-3 h-3" />
                           <span>try again</span>
@@ -586,7 +586,7 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
                           href={PUBLICATION_URL}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs border border-black bg-black text-white px-3 py-1.5 hover:bg-neutral-800 transition-colors"
+                          className="inline-flex items-center gap-1.5 text-xs border border-black dark:border-white bg-black dark:bg-white text-white dark:text-black px-3 py-1.5 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors"
                         >
                           <span>open drunk ponies news</span>
                           <ExternalLink className="w-3 h-3" />
@@ -599,13 +599,13 @@ export const NewsletterModal: React.FC<NewsletterModalProps> = ({ isOpen, onClos
             </div>
 
             {/* Footer with Attribution and External Link */}
-            <div className="mt-5 pt-3 border-t border-black/10 flex items-center justify-between text-[11px] text-neutral-500">
+            <div className="mt-5 pt-3 border-t border-black/15 dark:border-white/25 flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
               <span>powered by beehiiv</span>
               <a
                 href={PUBLICATION_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:text-black transition-colors"
+                className="inline-flex items-center gap-1 hover:text-black dark:hover:text-white transition-colors"
               >
                 <span>open publication</span>
                 <ExternalLink className="w-3 h-3" />

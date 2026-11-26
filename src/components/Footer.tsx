@@ -99,7 +99,7 @@ const DockItem: React.FC<DockItemProps> = ({
     onFocus: () => setIsHovered(true),
     onBlur: () => setIsHovered(false),
     className:
-      'relative text-black transition-colors p-1.5 focus:outline-none flex flex-col items-center justify-center origin-bottom cursor-pointer select-none group',
+      'relative text-black dark:text-white transition-colors p-1.5 focus:outline-none flex flex-col items-center justify-center origin-bottom cursor-pointer select-none group',
   };
 
   return (
@@ -112,7 +112,7 @@ const DockItem: React.FC<DockItemProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 3, scale: 0.85 }}
             transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute -top-7 left-1/2 -translate-x-1/2 pointer-events-none z-40 bg-black text-white text-[10px] font-normal px-2 py-0.5 whitespace-nowrap border border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] select-none"
+            className="absolute -top-7 left-1/2 -translate-x-1/2 pointer-events-none z-40 bg-black dark:bg-white text-white dark:text-black text-[10px] font-normal px-2 py-0.5 whitespace-nowrap border border-black dark:border-white shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.35)] select-none"
           >
             {social.name.toLowerCase()}
           </motion.span>
@@ -132,7 +132,7 @@ const DockItem: React.FC<DockItemProps> = ({
             {social.icon}
           </span>
           <span
-            className={`w-1 h-1 rounded-full bg-black transition-all duration-200 mt-0.5 ${
+            className={`w-1 h-1 rounded-full bg-black dark:bg-white transition-all duration-200 mt-0.5 ${
               isHovered ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
             }`}
           />
@@ -150,7 +150,7 @@ const DockItem: React.FC<DockItemProps> = ({
             {social.icon}
           </span>
           <span
-            className={`w-1 h-1 rounded-full bg-black transition-all duration-200 mt-0.5 ${
+            className={`w-1 h-1 rounded-full bg-black dark:bg-white transition-all duration-200 mt-0.5 ${
               isHovered ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
             }`}
           />
@@ -168,7 +168,7 @@ const DockItem: React.FC<DockItemProps> = ({
             {social.icon}
           </span>
           <span
-            className={`w-1 h-1 rounded-full bg-black transition-all duration-200 mt-0.5 ${
+            className={`w-1 h-1 rounded-full bg-black dark:bg-white transition-all duration-200 mt-0.5 ${
               isHovered ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
             }`}
           />
@@ -190,12 +190,12 @@ export const Footer: React.FC<FooterProps> = ({
   return (
     <footer
       style={style}
-      className={`w-full border-t border-black/10 py-8 px-4 sm:px-8 mt-auto flex flex-col items-center justify-center space-y-6 text-center font-['Arial',sans-serif] lowercase text-black z-30 transition-colors duration-500 ${className}`}
+      className={`w-full border-t border-black/15 dark:border-white/25 py-8 px-4 sm:px-8 mt-auto flex flex-col items-center justify-center space-y-6 text-center font-['Arial',sans-serif] lowercase text-black dark:text-white z-30 transition-colors duration-300 ${className}`}
     >
       {/* All Available Website Links */}
       <nav
         aria-label="Footer navigation"
-        className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-8 gap-y-2 text-xs sm:text-sm font-normal text-black"
+        className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-8 gap-y-2 text-xs sm:text-sm font-normal text-black dark:text-white"
       >
         <a
           href="/"
@@ -212,6 +212,14 @@ export const Footer: React.FC<FooterProps> = ({
           }`}
         >
           applications
+        </a>
+        <a
+          href="/distribution"
+          className={`transition-opacity hover:opacity-50 ${
+            currentPath === '/distribution' ? 'underline underline-offset-4' : ''
+          }`}
+        >
+          distribution
         </a>
         {onNewsletterClick ? (
           <button
@@ -288,7 +296,7 @@ export const Footer: React.FC<FooterProps> = ({
       </div>
 
       {/* Copyright Information */}
-      <p className="text-[11px] sm:text-xs text-neutral-600 font-normal text-center select-none pt-1">
+      <p className="text-[11px] sm:text-xs text-neutral-600 dark:text-neutral-400 font-normal text-center select-none pt-1">
         © 2026 drunk ponies / for the drunkest
       </p>
     </footer>

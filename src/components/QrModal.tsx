@@ -20,32 +20,32 @@ export const QrModal: React.FC<QrModalProps> = ({ isOpen, onClose }) => {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-xs">
           <motion.div
             initial={{ opacity: 0, scale: 0.9, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 10 }}
             transition={{ duration: 0.2 }}
-            className="bg-white border-2 border-black p-6 max-w-sm w-full shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] text-center relative"
+            className="bg-white dark:bg-black text-black dark:text-white border-2 border-black dark:border-white p-6 max-w-sm w-full shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] dark:shadow-[8px_8px_0px_0px_rgba(255,255,255,1)] text-center relative"
           >
             {/* Close Button */}
             <button
               onClick={onClose}
               id="close-qr-modal-btn"
-              className="absolute top-3 right-3 p-1 border-2 border-black bg-white hover:bg-black hover:text-white transition-colors cursor-pointer"
+              className="absolute top-3 right-3 p-1 border-2 border-black dark:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="font-display text-2xl font-bold uppercase tracking-tight mb-1">
+            <h3 className="font-display text-2xl font-bold uppercase tracking-tight mb-1 text-black dark:text-white">
               SCAN / SHARE
             </h3>
-            <p className="text-xs font-mono text-black/70 uppercase mb-4">
+            <p className="text-xs font-mono text-black/70 dark:text-white/75 uppercase mb-4">
               Drunk Ponies Social Hub
             </p>
 
             {/* Generated clean SVG QR code visual representation */}
-            <div className="bg-white p-4 border-2 border-black mx-auto inline-block mb-4">
+            <div className="bg-white p-4 border-2 border-black dark:border-white mx-auto inline-block mb-4">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 256 256"
@@ -99,7 +99,7 @@ export const QrModal: React.FC<QrModalProps> = ({ isOpen, onClose }) => {
             <button
               onClick={handleCopy}
               id="copy-qr-url-btn"
-              className="w-full flex items-center justify-center gap-2 text-xs font-mono font-bold uppercase tracking-wider py-3 border-2 border-black bg-white hover:bg-black hover:text-white transition-colors cursor-pointer shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
+              className="w-full flex items-center justify-center gap-2 text-xs font-mono font-bold uppercase tracking-wider py-3 border-2 border-black dark:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,1)]"
             >
               {copied ? (
                 <>

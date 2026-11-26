@@ -1,3 +1,5 @@
+import { getFallbackImageUrl } from './imageAssets';
+
 /**
  * Color extraction utility to determine the most heavily used (dominant) color
  * on cover artwork for dynamic ambient page backgrounds.
@@ -81,6 +83,7 @@ export async function extractDominantColor(
   // Construct test candidates:
   // 1. If it's a drunkponies CDN URL, try same-origin proxy in dev to avoid CORS taint
   // 2. Direct URL with anonymous CORS
+  // 3. Website-server local fallback asset if available
   const candidateUrls: string[] = [];
   if (imageUrl.includes('cdn.drunkponies.com')) {
     const filename = imageUrl.split('cdn.drunkponies.com/').pop();
@@ -89,6 +92,10 @@ export async function extractDominantColor(
     }
   }
   candidateUrls.push(imageUrl);
+  const serverFallback = getFallbackImageUrl(imageUrl);
+  if (serverFallback && !candidateUrls.includes(serverFallback)) {
+    candidateUrls.push(serverFallback);
+  }
 
   for (const targetUrl of candidateUrls) {
     try {
