@@ -17,10 +17,11 @@ function makeCode() {
   return Array.from(values, (value) => alphabet[value % alphabet.length]).join('');
 }
 
-function isInviteAuthLink() {
+function authLinkType(): 'invite' | 'recovery' | null {
   const hashType = new URLSearchParams(window.location.hash.slice(1)).get('type');
   const queryType = new URLSearchParams(window.location.search).get('type');
-  return hashType === 'invite' || queryType === 'invite';
+  const type = hashType || queryType;
+  return type === 'invite' || type === 'recovery' ? type : null;
 }
 
 export function ShortLinksPage() {
@@ -30,8 +31,9 @@ export function ShortLinksPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [isSettingPassword, setIsSettingPassword] = useState(isInviteAuthLink);
+  const [passwordFlow, setPasswordFlow] = useState<'invite' | 'recovery' | null>(authLinkType);
   const [isSigningUp, setIsSigningUp] = useState(false);
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [destination, setDestination] = useState('');
   const [customCode, setCustomCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -46,12 +48,16 @@ export function ShortLinksPage() {
     }
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
-      if (data.session && isInviteAuthLink()) setIsSettingPassword(true);
+      if (data.session && authLinkType()) setPasswordFlow(authLinkType());
       setAuthReady(true);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
-      if (event === 'SIGNED_IN' && nextSession && isInviteAuthLink()) setIsSettingPassword(true);
+      if (nextSession && (event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY')) {
+        const linkType = authLinkType();
+        if (linkType) setPasswordFlow(linkType);
+        else if (event === 'PASSWORD_RECOVERY') setPasswordFlow('recovery');
+      }
     });
     return () => listener.subscription.unsubscribe();
   }, []);
@@ -119,11 +125,23 @@ export function ShortLinksPage() {
     const { error: passwordError } = await supabase.auth.updateUser({ password: newPassword });
     if (passwordError) setError(passwordError.message);
     else {
-      setIsSettingPassword(false);
+      setPasswordFlow(null);
       setNewPassword('');
       window.history.replaceState({}, document.title, '/links');
-      setNotice('password set');
+      setNotice(passwordFlow === 'recovery' ? 'password reset successfully' : 'password set');
     }
+    setBusy(false);
+  }
+
+  async function sendPasswordReset(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true); setError(''); setNotice('');
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/links`,
+    });
+    if (resetError) setError(resetError.message);
+    else setNotice('if an account exists for that email, a password reset link is on its way');
     setBusy(false);
   }
 
@@ -146,7 +164,11 @@ export function ShortLinksPage() {
       .insert({ code, destination: parsed.toString(), user_id: session.user.id })
       .select('code,destination,created_at')
       .single();
-    if (insertError) setError(insertError.code === '23505' ? 'that short code is already taken' : insertError.message);
+    if (insertError) {
+      if (insertError.code === '23505') setError('that short code is already taken');
+      else if (insertError.code === '42501' || insertError.code === 'PGRST301') setError('your session needs to be refreshed. Sign out, sign in again, and retry.');
+      else setError(`could not create the link: ${insertError.message}`);
+    }
     else {
       setLinks((current) => [data as ShortLink, ...current]);
       setDestination(''); setCustomCode(''); setNotice('short link created');
@@ -189,23 +211,24 @@ export function ShortLinksPage() {
         {!supabase ? (
           <section className="mt-8 border border-black/20 p-5 text-sm leading-6 dark:border-white/25">
             Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> to the Vercel project environment variables, then redeploy to enable sign-in.
-          </section>
-        ) : !authReady ? <p className="mt-8 text-sm opacity-60">checking your session…</p> : session && isSettingPassword ? (
+        </section>
+        ) : !authReady ? <p className="mt-8 text-sm opacity-60">checking your session…</p> : session && passwordFlow ? (
           <form onSubmit={setInvitePassword} className="mt-8 max-w-md space-y-5">
-            <p className="text-sm leading-6 opacity-70">Your invitation is confirmed. Set a password to finish creating your account.</p>
+            <p className="text-sm leading-6 opacity-70">{passwordFlow === 'recovery' ? 'Choose a new password for your account.' : 'Your invitation is confirmed. Set a password to finish creating your account.'}</p>
             <label className="block space-y-2 text-xs uppercase tracking-wider">new password<input className={inputClass} type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={(event) => setNewPassword(event.target.value)} /></label>
-            <button className={buttonClass} disabled={busy}>{busy ? 'saving password…' : 'set password'}</button>
+            <button className={buttonClass} disabled={busy}>{busy ? 'saving password…' : passwordFlow === 'recovery' ? 'reset password' : 'set password'}</button>
           </form>
         ) : !session ? (
           <div className="mt-8 max-w-md">
-            <p className="mb-5 text-sm leading-6 opacity-70">{isSigningUp ? 'Create an account with an approved company email address.' : 'Sign in to create and manage short links.'}</p>
-            <form onSubmit={isSigningUp ? signUp : signIn} className="space-y-5">
+            <p className="mb-5 text-sm leading-6 opacity-70">{isResettingPassword ? 'Enter your account email and we’ll send a password reset link.' : isSigningUp ? 'Create an account with an approved company email address.' : 'Sign in to create and manage short links.'}</p>
+            <form onSubmit={isResettingPassword ? sendPasswordReset : isSigningUp ? signUp : signIn} className="space-y-5">
               <label className="block space-y-2 text-xs uppercase tracking-wider">email<input className={inputClass} type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-              {!isSigningUp && <label className="block space-y-2 text-xs uppercase tracking-wider">password<input className={inputClass} type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>}
-              <button className={buttonClass} disabled={busy}>{busy ? (isSigningUp ? 'creating account…' : 'signing in…') : (isSigningUp ? 'create account' : 'sign in')}</button>
+              {!isSigningUp && !isResettingPassword && <label className="block space-y-2 text-xs uppercase tracking-wider">password<input className={inputClass} type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>}
+              <button className={buttonClass} disabled={busy}>{busy ? (isResettingPassword ? 'sending link…' : isSigningUp ? 'creating account…' : 'signing in…') : (isResettingPassword ? 'send reset link' : isSigningUp ? 'create account' : 'sign in')}</button>
             </form>
-            <button type="button" className="mt-5 text-xs underline underline-offset-4 opacity-70 hover:opacity-100" onClick={() => { setIsSigningUp((current) => !current); setError(''); setNotice(''); }}>
-              {isSigningUp ? 'already have an account? sign in' : 'need an account? sign up'}
+            {!isResettingPassword && !isSigningUp && <button type="button" className="mt-5 block text-xs underline underline-offset-4 opacity-70 hover:opacity-100" onClick={() => { setIsResettingPassword(true); setError(''); setNotice(''); }}>forgot password?</button>}
+            <button type="button" className="mt-5 text-xs underline underline-offset-4 opacity-70 hover:opacity-100" onClick={() => { if (isResettingPassword) setIsResettingPassword(false); else setIsSigningUp((current) => !current); setError(''); setNotice(''); }}>
+              {isResettingPassword ? 'back to sign in' : isSigningUp ? 'already have an account? sign in' : 'need an account? sign up'}
             </button>
             {isSigningUp && <p className="mt-4 text-xs leading-5 opacity-50">Allowed email domains: {SIGNUP_EMAIL_DOMAINS.map((domain) => `@${domain}`).join(', ')}.</p>}
           </div>
@@ -229,6 +252,7 @@ export function ShortLinksPage() {
         )}
 
         {(error || notice) && <p role="status" className={`mt-5 border p-3 text-sm ${error ? 'border-red-500/60 text-red-700 dark:text-red-300' : 'border-black/20 dark:border-white/25'}`}>{error || notice}</p>}
+        <p className="mt-10 border-t border-black/15 pt-4 text-xs opacity-60 dark:border-white/20">Need help? <a className="underline underline-offset-4 hover:opacity-100" href="mailto:support@drunkponies.com">support@drunkponies.com</a></p>
       </div>
     </main>
   );

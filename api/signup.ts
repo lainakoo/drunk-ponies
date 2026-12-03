@@ -41,8 +41,18 @@ export default async function handler(request: VercelRequest, response: VercelRe
       redirectTo: 'https://drunkponies.com/links',
     });
     if (error) {
+      if (error.code === 'email_exists' || /already been registered|already exists/i.test(error.message)) {
+        return response.status(409).json({
+          error: 'an account already exists for this email. Sign in or use “forgot password?” to regain access.',
+        });
+      }
+      if (error.code === 'over_email_send_rate_limit' || error.status === 429) {
+        return response.status(429).json({
+          error: 'Supabase has temporarily limited email delivery. Try again later, or contact support@drunkponies.com.',
+        });
+      }
       return response.status(400).json({
-        error: 'could not send an invitation. If you already have an account, sign in instead.',
+        error: 'could not send the invitation. Please try again later or contact support@drunkponies.com.',
       });
     }
 
