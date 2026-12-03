@@ -6,6 +6,7 @@ import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { PortalPage } from './components/PortalPage';
 import { DistributionPage } from './components/DistributionPage';
+import { ShortLinksPage } from './components/ShortLinksPage';
 import { PageMeta } from './components/PageMeta';
 import {
   SPINNING_LOGO_DIMENSIONS,
@@ -762,6 +763,10 @@ export default function App() {
 
   if (rawPath && DISTRIBUTION_PATHS.includes(rawPath)) {
     return <DistributionPage />;
+  }
+
+  if (rawPath === '/links') {
+    return <ShortLinksPage />;
   }
 
   useEffect(() => {

@@ -22,6 +22,10 @@
   ],
   "rewrites": [
     {
+      "source": "/s/:code",
+      "destination": "/api/r/:code"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

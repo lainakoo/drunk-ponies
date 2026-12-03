@@ -1,0 +1,235 @@
+import { FormEvent, useEffect, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { ArrowUpRight, Check, Copy, Link2, LogOut, Plus, Trash2 } from 'lucide-react';
+import { supabase, type ShortLink } from '../lib/supabase';
+
+const inputClass = 'w-full border border-black/25 dark:border-white/25 bg-transparent px-3 py-2.5 text-sm outline-none focus:border-black dark:focus:border-white';
+const buttonClass = 'inline-flex items-center justify-center gap-2 border border-black dark:border-white px-4 py-2.5 text-xs uppercase tracking-wider transition-colors hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black disabled:cursor-not-allowed disabled:opacity-40';
+const SIGNUP_EMAIL_DOMAINS = ['yamicroft.com', 'lainako.com', 'drunkponies.com', 'dponi.es'];
+
+function formatError(error: unknown) {
+  return error instanceof Error ? error.message : 'something went wrong. please try again.';
+}
+
+function makeCode() {
+  const alphabet = '23456789abcdefghjkmnpqrstuvwxyz';
+  const values = crypto.getRandomValues(new Uint8Array(7));
+  return Array.from(values, (value) => alphabet[value % alphabet.length]).join('');
+}
+
+function isInviteAuthLink() {
+  const hashType = new URLSearchParams(window.location.hash.slice(1)).get('type');
+  const queryType = new URLSearchParams(window.location.search).get('type');
+  return hashType === 'invite' || queryType === 'invite';
+}
+
+export function ShortLinksPage() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [links, setLinks] = useState<ShortLink[]>([]);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [isSettingPassword, setIsSettingPassword] = useState(isInviteAuthLink);
+  const [isSigningUp, setIsSigningUp] = useState(false);
+  const [destination, setDestination] = useState('');
+  const [customCode, setCustomCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [copied, setCopied] = useState('');
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthReady(true);
+      return;
+    }
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      if (data.session && isInviteAuthLink()) setIsSettingPassword(true);
+      setAuthReady(true);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      setSession(nextSession);
+      if (event === 'SIGNED_IN' && nextSession && isInviteAuthLink()) setIsSettingPassword(true);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!supabase || !session) {
+      setLinks([]);
+      return;
+    }
+    let cancelled = false;
+    supabase.from('short_links').select('code,destination,created_at').order('created_at', { ascending: false })
+      .then(({ data, error: queryError }) => {
+        if (cancelled) return;
+        if (queryError) setError(queryError.message);
+        else setLinks((data ?? []) as ShortLink[]);
+      });
+    return () => { cancelled = true; };
+  }, [session]);
+
+  async function signIn(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true); setError('');
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (signInError) setError(signInError.message);
+    else setSession(data.session);
+    setBusy(false);
+  }
+
+  async function signUp(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true); setError(''); setNotice('');
+    const normalizedEmail = email.trim().toLowerCase();
+    const domain = normalizedEmail.split('@').pop();
+    if (!domain || !SIGNUP_EMAIL_DOMAINS.includes(domain)) {
+      setError(`sign-up is limited to ${SIGNUP_EMAIL_DOMAINS.map((item) => `@${item}`).join(', ')}`);
+      setBusy(false);
+      return;
+    }
+    try {
+      const response = await fetch('/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: normalizedEmail }),
+      });
+      const result = await response.json() as { error?: string; message?: string };
+      if (!response.ok) setError(result.error || 'could not send the sign-up invitation');
+      else {
+        setEmail(normalizedEmail);
+        setPassword('');
+        setIsSigningUp(false);
+        setNotice(result.message || 'check your email for an invitation');
+      }
+    } catch {
+      setError('could not send the sign-up invitation. please try again');
+    }
+    setBusy(false);
+  }
+
+  async function setInvitePassword(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true); setError(''); setNotice('');
+    const { error: passwordError } = await supabase.auth.updateUser({ password: newPassword });
+    if (passwordError) setError(passwordError.message);
+    else {
+      setIsSettingPassword(false);
+      setNewPassword('');
+      window.history.replaceState({}, document.title, '/links');
+      setNotice('password set');
+    }
+    setBusy(false);
+  }
+
+  async function createLink(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase || !session?.user) return;
+    setBusy(true); setError(''); setNotice('');
+    let parsed: URL;
+    try { parsed = new URL(destination.trim()); }
+    catch { setError('enter a complete URL starting with https://'); setBusy(false); return; }
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      setError('only http and https links are supported'); setBusy(false); return;
+    }
+    const code = customCode.trim() || makeCode();
+    if (!/^[a-zA-Z0-9_-]{3,40}$/.test(code)) {
+      setError('use 3–40 letters, numbers, hyphens, or underscores for the short code'); setBusy(false); return;
+    }
+    const { data, error: insertError } = await supabase
+      .from('short_links')
+      .insert({ code, destination: parsed.toString(), user_id: session.user.id })
+      .select('code,destination,created_at')
+      .single();
+    if (insertError) setError(insertError.code === '23505' ? 'that short code is already taken' : insertError.message);
+    else {
+      setLinks((current) => [data as ShortLink, ...current]);
+      setDestination(''); setCustomCode(''); setNotice('short link created');
+    }
+    setBusy(false);
+  }
+
+  async function removeLink(code: string) {
+    if (!supabase) return;
+    const { error: deleteError } = await supabase.from('short_links').delete().eq('code', code);
+    if (deleteError) setError(deleteError.message);
+    else setLinks((current) => current.filter((link) => link.code !== code));
+  }
+
+  async function copyLink(code: string) {
+    const value = `${window.location.origin}/s/${code}`;
+    await navigator.clipboard.writeText(value);
+    setCopied(code);
+    window.setTimeout(() => setCopied(''), 1600);
+  }
+
+  async function signOut() {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setSession(null);
+  }
+
+  return (
+    <main className="min-h-screen bg-white px-5 py-10 text-black dark:bg-black dark:text-white sm:px-8 sm:py-16">
+      <div className="mx-auto w-full max-w-3xl">
+        <a href="/" className="text-xs uppercase tracking-widest opacity-60 hover:opacity-100">← drunk ponies</a>
+        <header className="mt-10 flex items-start justify-between border-b border-black/20 pb-5 dark:border-white/25">
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.25em] opacity-60">private dashboard</p>
+            <h1 className="mt-2 text-3xl sm:text-4xl">short links</h1>
+          </div>
+          {session && <button className={buttonClass} onClick={signOut}><LogOut size={15} /> sign out</button>}
+        </header>
+
+        {!supabase ? (
+          <section className="mt-8 border border-black/20 p-5 text-sm leading-6 dark:border-white/25">
+            Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> to the Vercel project environment variables, then redeploy to enable sign-in.
+          </section>
+        ) : !authReady ? <p className="mt-8 text-sm opacity-60">checking your session…</p> : session && isSettingPassword ? (
+          <form onSubmit={setInvitePassword} className="mt-8 max-w-md space-y-5">
+            <p className="text-sm leading-6 opacity-70">Your invitation is confirmed. Set a password to finish creating your account.</p>
+            <label className="block space-y-2 text-xs uppercase tracking-wider">new password<input className={inputClass} type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={(event) => setNewPassword(event.target.value)} /></label>
+            <button className={buttonClass} disabled={busy}>{busy ? 'saving password…' : 'set password'}</button>
+          </form>
+        ) : !session ? (
+          <div className="mt-8 max-w-md">
+            <p className="mb-5 text-sm leading-6 opacity-70">{isSigningUp ? 'Create an account with an approved company email address.' : 'Sign in to create and manage short links.'}</p>
+            <form onSubmit={isSigningUp ? signUp : signIn} className="space-y-5">
+              <label className="block space-y-2 text-xs uppercase tracking-wider">email<input className={inputClass} type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+              {!isSigningUp && <label className="block space-y-2 text-xs uppercase tracking-wider">password<input className={inputClass} type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>}
+              <button className={buttonClass} disabled={busy}>{busy ? (isSigningUp ? 'creating account…' : 'signing in…') : (isSigningUp ? 'create account' : 'sign in')}</button>
+            </form>
+            <button type="button" className="mt-5 text-xs underline underline-offset-4 opacity-70 hover:opacity-100" onClick={() => { setIsSigningUp((current) => !current); setError(''); setNotice(''); }}>
+              {isSigningUp ? 'already have an account? sign in' : 'need an account? sign up'}
+            </button>
+            {isSigningUp && <p className="mt-4 text-xs leading-5 opacity-50">Allowed email domains: {SIGNUP_EMAIL_DOMAINS.map((domain) => `@${domain}`).join(', ')}.</p>}
+          </div>
+        ) : (
+          <>
+            <form onSubmit={createLink} className="mt-8 space-y-4 border border-black/20 p-5 dark:border-white/25 sm:p-6">
+              <div className="flex items-center gap-2 text-xs uppercase tracking-widest"><Link2 size={15} /> create a short link</div>
+              <label className="block space-y-2 text-xs uppercase tracking-wider">destination URL<input className={inputClass} type="url" placeholder="https://example.com/page" required value={destination} onChange={(event) => setDestination(event.target.value)} /></label>
+              <label className="block space-y-2 text-xs uppercase tracking-wider">custom code <span className="normal-case tracking-normal opacity-50">(optional)</span><div className="flex items-center border border-black/25 dark:border-white/25"><span className="whitespace-nowrap border-r border-black/20 px-3 py-2.5 text-xs opacity-50 dark:border-white/25">/s/</span><input className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none" placeholder="release-name" value={customCode} onChange={(event) => setCustomCode(event.target.value)} /></div></label>
+              <button className={buttonClass} disabled={busy}><Plus size={15} /> {busy ? 'creating…' : 'create link'}</button>
+            </form>
+
+            <section className="mt-10">
+              <div className="mb-4 flex items-baseline justify-between border-b border-black/20 pb-3 dark:border-white/25"><h2 className="text-xs uppercase tracking-widest">your links</h2><span className="text-xs opacity-50">{links.length} total</span></div>
+              {links.length === 0 ? <p className="py-8 text-center text-sm opacity-50">no links yet</p> : <ul className="divide-y divide-black/10 dark:divide-white/15">{links.map((link) => <li key={link.code} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0"><a href={`/s/${encodeURIComponent(link.code)}`} className="inline-flex items-center gap-1 text-sm underline underline-offset-4" target="_blank" rel="noreferrer">{window.location.host}/s/{link.code}<ArrowUpRight size={13} /></a><p className="mt-1 truncate text-xs opacity-50">{link.destination}</p></div>
+                <div className="flex shrink-0 gap-2"><button className={buttonClass} onClick={() => copyLink(link.code)} aria-label="copy short link">{copied === link.code ? <Check size={14} /> : <Copy size={14} />}{copied === link.code ? 'copied' : 'copy'}</button><button className={buttonClass} onClick={() => removeLink(link.code)} aria-label="delete short link"><Trash2 size={14} /></button></div>
+              </li>)}</ul>}
+            </section>
+          </>
+        )}
+
+        {(error || notice) && <p role="status" className={`mt-5 border p-3 text-sm ${error ? 'border-red-500/60 text-red-700 dark:text-red-300' : 'border-black/20 dark:border-white/25'}`}>{error || notice}</p>}
+      </div>
+    </main>
+  );
+}
