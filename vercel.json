@@ -23,10 +23,14 @@
   "rewrites": [
     {
       "source": "/s/:code",
-      "destination": "/api/r/:code"
+      "destination": "/api/redirect"
     },
     {
-      "source": "/(.*)",
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:path((?!api/).*)",
       "destination": "/index.html"
     }
   ]
