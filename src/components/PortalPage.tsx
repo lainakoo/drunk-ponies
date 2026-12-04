@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import { ExternalLink, Mail, Disc, Link2 } from 'lucide-react';
 import { Header } from './Header';
@@ -7,6 +7,11 @@ import { EmailModal } from './EmailModal';
 import { NewsletterModal } from './NewsletterModal';
 import { PageMeta } from './PageMeta';
 import { SPINNING_LOGO_URL, scheduleIdlePreload } from '../lib/imageAssets';
+import type { Session } from '@supabase/supabase-js';
+import { supabase } from '../lib/supabase';
+
+const authInputClass = 'w-full border border-black/25 dark:border-white/25 bg-transparent px-3 py-2.5 text-sm outline-none focus:border-black dark:focus:border-white';
+const authButtonClass = 'inline-flex items-center justify-center gap-2 border border-black dark:border-white px-4 py-2.5 text-xs uppercase tracking-wider transition-colors hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black disabled:cursor-not-allowed disabled:opacity-40';
 
 interface PortalItem {
   id: string;
@@ -47,10 +52,82 @@ const PORTAL_LINKS: PortalItem[] = [
 export const PortalPage: React.FC = () => {
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
   const [isNewsletterModalOpen, setIsNewsletterModalOpen] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [authNotice, setAuthNotice] = useState('');
 
   useEffect(() => {
     return scheduleIdlePreload(SPINNING_LOGO_URL);
   }, []);
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthReady(true);
+      return;
+    }
+
+    let active = true;
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setAuthReady(true);
+    });
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      setSession(data.session);
+      setAuthReady(true);
+    });
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  async function signIn(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase) return;
+    setAuthBusy(true);
+    setAuthError('');
+    setAuthNotice('');
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) setAuthError(error.message);
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'could not sign in. please try again.');
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function sendPasswordReset(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase) return;
+    setAuthBusy(true);
+    setAuthError('');
+    setAuthNotice('');
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/links`,
+      });
+      if (error) setAuthError(error.message);
+      else setAuthNotice('if an account exists for that email, a password reset link is on its way');
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'could not send the reset link. please try again.');
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function signOut() {
+    if (!supabase) return;
+    const { error } = await supabase.auth.signOut();
+    if (error) setAuthError(error.message);
+  }
 
   return (
     <div className="relative min-h-screen bg-white dark:bg-black text-black dark:text-white flex flex-col font-['Arial',sans-serif] lowercase selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black overflow-hidden transition-colors duration-300">
@@ -90,13 +167,47 @@ export const PortalPage: React.FC = () => {
             portal logins
           </h1>
           <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 font-normal">
-            direct sign-in and tool links for drunk ponies staff and roster artists.
+            {session ? 'direct sign-in and tool links for drunk ponies staff and roster artists.' : 'sign in with your approved drunk ponies account to continue.'}
           </p>
         </div>
 
-        {/* Portal Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-          {PORTAL_LINKS.map((portal, index) => (
+        {!supabase ? (
+          <section className="border border-black/20 p-5 text-sm leading-6 dark:border-white/25">
+            Portal sign-in is not configured. Please contact <a className="underline" href="mailto:support@drunkponies.com">support@drunkponies.com</a>.
+          </section>
+        ) : !authReady ? (
+          <p className="border border-black/20 p-5 text-sm dark:border-white/25">checking your sign-in…</p>
+        ) : !session ? (
+          <section className="max-w-md border border-black dark:border-white p-5 sm:p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)]">
+            <p className="mb-5 text-sm leading-6 text-neutral-700 dark:text-neutral-300">
+              use the same account as the short links dashboard. accounts are invite-only.
+            </p>
+            <form onSubmit={isResettingPassword ? sendPasswordReset : signIn} className="space-y-5">
+              <label className="block space-y-2 text-xs uppercase tracking-wider">email
+                <input className={authInputClass} type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
+              </label>
+              {!isResettingPassword && <label className="block space-y-2 text-xs uppercase tracking-wider">password
+                <input className={authInputClass} type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+              </label>}
+              <button className={authButtonClass} disabled={authBusy}>
+                {authBusy ? (isResettingPassword ? 'sending link…' : 'signing in…') : (isResettingPassword ? 'send reset link' : 'sign in')}
+              </button>
+            </form>
+            <button type="button" className="mt-5 block text-xs underline underline-offset-4 opacity-70 hover:opacity-100" onClick={() => { setIsResettingPassword((value) => !value); setAuthError(''); setAuthNotice(''); }}>
+              {isResettingPassword ? 'back to sign in' : 'forgot password?'}
+            </button>
+            {!isResettingPassword && <p className="mt-5 text-xs leading-5 opacity-60">need an account? email <a className="underline" href="mailto:support@drunkponies.com">support@drunkponies.com</a>.</p>}
+            {(authError || authNotice) && <p role="status" className={`mt-5 border p-3 text-sm ${authError ? 'border-red-500/60 text-red-700 dark:text-red-300' : 'border-black/20 dark:border-white/25'}`}>{authError || authNotice}</p>}
+          </section>
+        ) : (
+          <>
+            <div className="flex justify-end">
+              <button className={authButtonClass} onClick={signOut}>sign out</button>
+            </div>
+
+            {/* Portal Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+              {PORTAL_LINKS.map((portal, index) => (
             <motion.section
               key={portal.id}
               initial={{ opacity: 0, y: 10 }}
@@ -133,20 +244,22 @@ export const PortalPage: React.FC = () => {
                 </a>
               </div>
             </motion.section>
-          ))}
-        </div>
+              ))}
+            </div>
 
-        {/* Support Footer Note */}
-        <div className="border border-black/25 dark:border-white/40 bg-neutral-50/70 dark:bg-neutral-950 p-4 text-xs text-neutral-700 dark:text-neutral-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left">
-          <span>need account provisioning or login help?</span>
-          <button
-            type="button"
-            onClick={() => setIsEmailModalOpen(true)}
-            className="underline underline-offset-4 text-black dark:text-white hover:opacity-50 transition-opacity cursor-pointer text-left sm:text-right font-normal"
-          >
-            contact@drunkponies.com
-          </button>
-        </div>
+            {/* Support Footer Note */}
+            <div className="border border-black/25 dark:border-white/40 bg-neutral-50/70 dark:bg-neutral-950 p-4 text-xs text-neutral-700 dark:text-neutral-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left">
+              <span>need account provisioning or login help?</span>
+              <button
+                type="button"
+                onClick={() => setIsEmailModalOpen(true)}
+                className="underline underline-offset-4 text-black dark:text-white hover:opacity-50 transition-opacity cursor-pointer text-left sm:text-right font-normal"
+              >
+                contact@drunkponies.com
+              </button>
+            </div>
+          </>
+        )}
       </motion.main>
 
       <Footer
