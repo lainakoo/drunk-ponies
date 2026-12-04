@@ -8,8 +8,87 @@ export const supabase = supabaseUrl && supabasePublishableKey
   ? createClient(supabaseUrl, supabasePublishableKey)
   : null;
 
+export type RedirectType = 301 | 302 | 307 | 308;
+
+export type CustomParamEntry = {
+  key: string;
+  value: string;
+};
+
 export type ShortLink = {
   code: string;
   destination: string;
   created_at: string;
+  updated_at?: string | null;
+  meta_title?: string | null;
+  meta_description?: string | null;
+  meta_image?: string | null;
+  notes?: string | null;
+  tags?: string[] | null;
+  utm_source?: string | null;
+  utm_medium?: string | null;
+  utm_campaign?: string | null;
+  utm_term?: string | null;
+  utm_content?: string | null;
+  custom_params?: Record<string, string> | null;
+  forward_params?: boolean | null;
+  redirect_type?: RedirectType | null;
+  is_active?: boolean | null;
+  expires_at?: string | null;
 };
+
+export const SHORT_LINK_FULL_SELECT =
+  'code,destination,created_at,updated_at,meta_title,meta_description,meta_image,notes,tags,utm_source,utm_medium,utm_campaign,utm_term,utm_content,custom_params,forward_params,redirect_type,is_active,expires_at';
+
+export const SHORT_LINK_BASIC_SELECT = 'code,destination,created_at';
+
+export function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value.trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export function buildResolvedDestination(
+  destination: string,
+  options?: {
+    utm_source?: string | null;
+    utm_medium?: string | null;
+    utm_campaign?: string | null;
+    utm_term?: string | null;
+    utm_content?: string | null;
+    custom_params?: Record<string, string> | null;
+  },
+): string {
+  try {
+    const parsed = new URL(destination.trim());
+    if (!['http:', 'https:'].includes(parsed.protocol)) return destination;
+
+    const utmPairs: Array<[string, string | null | undefined]> = [
+      ['utm_source', options?.utm_source],
+      ['utm_medium', options?.utm_medium],
+      ['utm_campaign', options?.utm_campaign],
+      ['utm_term', options?.utm_term],
+      ['utm_content', options?.utm_content],
+    ];
+
+    for (const [key, value] of utmPairs) {
+      const trimmed = value?.trim();
+      if (trimmed) parsed.searchParams.set(key, trimmed);
+    }
+
+    if (options?.custom_params && typeof options.custom_params === 'object') {
+      for (const [rawKey, rawValue] of Object.entries(options.custom_params)) {
+        const key = rawKey.trim();
+        if (!key) continue;
+        parsed.searchParams.set(key, String(rawValue ?? ''));
+      }
+    }
+
+    return parsed.toString();
+  } catch {
+    return destination;
+  }
+}
