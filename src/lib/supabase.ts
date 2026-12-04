@@ -13,6 +13,19 @@ export const SHORT_DOMAIN = (import.meta.env.VITE_SHORT_DOMAIN || 'dponi.es')
   .replace(/^https?:\/\//i, '')
   .replace(/\/+$/, '');
 
+export const TURNSTILE_SITE_KEY = (
+  import.meta.env.VITE_TURNSTILE_SITE_KEY ||
+  import.meta.env.VITE_CLOUDFLARE_TURNSTILE_SITE_KEY ||
+  ''
+).trim();
+
+export function formatAuthErrorMessage(message: string, hasTurnstileKey: boolean): string {
+  if (!hasTurnstileKey && /captcha|turnstile/i.test(message)) {
+    return `${message} — cloudflare verification is enabled on supabase; add VITE_TURNSTILE_SITE_KEY to your environment variables and redeploy.`;
+  }
+  return message;
+}
+
 export type RedirectType = 301 | 302 | 307 | 308;
 
 export type CustomParamEntry = {

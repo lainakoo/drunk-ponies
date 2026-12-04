@@ -23,6 +23,7 @@ Add these environment variables to the Vercel project:
 - `VITE_SUPABASE_URL` — Supabase project URL
 - `VITE_SUPABASE_PUBLISHABLE_KEY` — Supabase publishable key (`sb_publishable_...`)
 - `VITE_SHORT_DOMAIN` — Optional short domain display override (defaults to `dponi.es`)
+- `VITE_TURNSTILE_SITE_KEY` — Cloudflare Turnstile public site key (`0x...`), required on `/portal` and `/links` sign-in forms when Supabase Captcha protection is enabled (keep the Turnstile secret key only in Supabase Dashboard → Authentication → Attack Protection)
 - `SUPABASE_URL` — the same Supabase project URL, used by `/api/redirect`
 - `SUPABASE_SECRET_KEY` — Supabase secret key (`sb_secret_...`), server-side only
 

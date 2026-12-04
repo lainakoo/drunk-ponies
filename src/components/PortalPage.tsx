@@ -7,9 +7,10 @@ import { EmailModal } from './EmailModal';
 import { NewsletterModal } from './NewsletterModal';
 import { PageMeta } from './PageMeta';
 import { Breadcrumb } from './Breadcrumb';
+import { TurnstileWidget } from './TurnstileWidget';
 import { SPINNING_LOGO_URL, scheduleIdlePreload } from '../lib/imageAssets';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from '../lib/supabase';
+import { TURNSTILE_SITE_KEY, formatAuthErrorMessage, supabase } from '../lib/supabase';
 
 const authInputClass = 'w-full border border-black/25 dark:border-white/25 bg-transparent px-3 py-2.5 text-sm outline-none focus:border-black dark:focus:border-white';
 const authButtonClass = 'inline-flex items-center justify-center gap-2 border border-black dark:border-white px-4 py-2.5 text-xs uppercase tracking-wider transition-colors hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black disabled:cursor-not-allowed disabled:opacity-40';
@@ -74,6 +75,13 @@ export const PortalPage: React.FC = () => {
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
   const [authNotice, setAuthNotice] = useState('');
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetCount, setCaptchaResetCount] = useState(0);
+
+  function resetCaptcha() {
+    setCaptchaToken(null);
+    setCaptchaResetCount((count) => count + 1);
+  }
 
   useEffect(() => {
     return scheduleIdlePreload(SPINNING_LOGO_URL);
@@ -105,35 +113,50 @@ export const PortalPage: React.FC = () => {
   async function signIn(event: FormEvent) {
     event.preventDefault();
     if (!supabase) return;
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      setAuthError('complete the cloudflare verification first.');
+      return;
+    }
     setAuthBusy(true);
     setAuthError('');
     setAuthNotice('');
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (error) setAuthError(error.message);
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+        ...(captchaToken ? { options: { captchaToken } } : {}),
+      });
+      if (error) setAuthError(formatAuthErrorMessage(error.message, Boolean(TURNSTILE_SITE_KEY)));
     } catch (error) {
       setAuthError(error instanceof Error ? error.message : 'could not sign in. please try again.');
     } finally {
       setAuthBusy(false);
+      resetCaptcha();
     }
   }
 
   async function sendPasswordReset(event: FormEvent) {
     event.preventDefault();
     if (!supabase) return;
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      setAuthError('complete the cloudflare verification first.');
+      return;
+    }
     setAuthBusy(true);
     setAuthError('');
     setAuthNotice('');
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${window.location.origin}/links`,
+        ...(captchaToken ? { captchaToken } : {}),
       });
-      if (error) setAuthError(error.message);
+      if (error) setAuthError(formatAuthErrorMessage(error.message, Boolean(TURNSTILE_SITE_KEY)));
       else setAuthNotice('if an account exists for that email, a password reset link is on its way');
     } catch (error) {
       setAuthError(error instanceof Error ? error.message : 'could not send the reset link. please try again.');
     } finally {
       setAuthBusy(false);
+      resetCaptcha();
     }
   }
 
@@ -207,11 +230,18 @@ export const PortalPage: React.FC = () => {
               {!isResettingPassword && <label className="block space-y-2 text-xs uppercase tracking-wider">password
                 <input className={authInputClass} type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
               </label>}
-              <button className={authButtonClass} disabled={authBusy}>
+              {TURNSTILE_SITE_KEY && (
+                <TurnstileWidget
+                  siteKey={TURNSTILE_SITE_KEY}
+                  resetCounter={captchaResetCount}
+                  onTokenChange={setCaptchaToken}
+                />
+              )}
+              <button className={authButtonClass} disabled={authBusy || (Boolean(TURNSTILE_SITE_KEY) && !captchaToken)}>
                 {authBusy ? (isResettingPassword ? 'sending link…' : 'signing in…') : (isResettingPassword ? 'send reset link' : 'sign in')}
               </button>
             </form>
-            <button type="button" className="mt-5 block text-xs underline underline-offset-4 opacity-70 hover:opacity-100" onClick={() => { setIsResettingPassword((value) => !value); setAuthError(''); setAuthNotice(''); }}>
+            <button type="button" className="mt-5 block text-xs underline underline-offset-4 opacity-70 hover:opacity-100" onClick={() => { setIsResettingPassword((value) => !value); setAuthError(''); setAuthNotice(''); resetCaptcha(); }}>
               {isResettingPassword ? 'back to sign in' : 'forgot password?'}
             </button>
             {!isResettingPassword && <p className="mt-5 text-xs leading-5 opacity-60">need an account? email <a className="underline" href="mailto:support@drunkponies.com">support@drunkponies.com</a>.</p>}

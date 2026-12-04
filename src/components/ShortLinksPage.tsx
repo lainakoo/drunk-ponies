@@ -26,7 +26,9 @@ import {
   SHORT_DOMAIN,
   SHORT_LINK_BASIC_SELECT,
   SHORT_LINK_FULL_SELECT,
+  TURNSTILE_SITE_KEY,
   buildResolvedDestination,
+  formatAuthErrorMessage,
   isValidHttpUrl,
   supabase,
   type CustomParamEntry,
@@ -39,6 +41,7 @@ import { EmailModal } from './EmailModal';
 import { NewsletterModal } from './NewsletterModal';
 import { PageMeta } from './PageMeta';
 import { Breadcrumb } from './Breadcrumb';
+import { TurnstileWidget } from './TurnstileWidget';
 import { SPINNING_LOGO_URL, scheduleIdlePreload } from '../lib/imageAssets';
 
 const inputClass =
@@ -840,6 +843,8 @@ export function ShortLinksPage() {
   const [newPassword, setNewPassword] = useState('');
   const [passwordFlow, setPasswordFlow] = useState<'invite' | 'recovery' | null>(authLinkType);
   const [isResettingPassword, setIsResettingPassword] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetCount, setCaptchaResetCount] = useState(0);
 
   // Create form state
   const [createDraft, setCreateDraft] = useState<LinkDraft>(emptyDraft);
@@ -947,18 +952,38 @@ export function ShortLinksPage() {
     });
   }, [links, searchQuery]);
 
+  function resetCaptcha() {
+    setCaptchaToken(null);
+    setCaptchaResetCount((count) => count + 1);
+  }
+
   async function signIn(event: FormEvent) {
     event.preventDefault();
     if (!supabase) return;
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      setError('complete the cloudflare verification first.');
+      return;
+    }
     setBusy(true);
     setError('');
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-    if (signInError) setError(signInError.message);
-    else setSession(data.session);
-    setBusy(false);
+    setNotice('');
+    try {
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+        ...(captchaToken ? { options: { captchaToken } } : {}),
+      });
+      if (signInError) {
+        setError(formatAuthErrorMessage(signInError.message, Boolean(TURNSTILE_SITE_KEY)));
+      } else {
+        setSession(data.session);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'could not sign in. please try again.');
+    } finally {
+      setBusy(false);
+      resetCaptcha();
+    }
   }
 
   async function setInvitePassword(event: FormEvent) {
@@ -981,15 +1006,31 @@ export function ShortLinksPage() {
   async function sendPasswordReset(event: FormEvent) {
     event.preventDefault();
     if (!supabase) return;
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      setError('complete the cloudflare verification first.');
+      return;
+    }
     setBusy(true);
     setError('');
     setNotice('');
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/links`,
-    });
-    if (resetError) setError(resetError.message);
-    else setNotice('if an account exists for that email, a password reset link is on its way');
-    setBusy(false);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/links`,
+        ...(captchaToken ? { captchaToken } : {}),
+      });
+      if (resetError) {
+        setError(formatAuthErrorMessage(resetError.message, Boolean(TURNSTILE_SITE_KEY)));
+      } else {
+        setNotice('if an account exists for that email, a password reset link is on its way');
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'could not send the reset link. please try again.',
+      );
+    } finally {
+      setBusy(false);
+      resetCaptcha();
+    }
   }
 
   function validateDraftFields(draft: LinkDraft, requireCode: boolean): string | null {
@@ -1395,7 +1436,18 @@ export function ShortLinksPage() {
                   />
                 </label>
               )}
-              <button type="submit" className={primaryButtonClass} disabled={busy}>
+              {TURNSTILE_SITE_KEY && (
+                <TurnstileWidget
+                  siteKey={TURNSTILE_SITE_KEY}
+                  resetCounter={captchaResetCount}
+                  onTokenChange={setCaptchaToken}
+                />
+              )}
+              <button
+                type="submit"
+                className={primaryButtonClass}
+                disabled={busy || (Boolean(TURNSTILE_SITE_KEY) && !captchaToken)}
+              >
                 {busy
                   ? isResettingPassword
                     ? 'sending link…'
@@ -1413,6 +1465,7 @@ export function ShortLinksPage() {
                   setIsResettingPassword(false);
                   setError('');
                   setNotice('');
+                  resetCaptcha();
                 }}
               >
                 back to sign in
@@ -1426,6 +1479,7 @@ export function ShortLinksPage() {
                     setIsResettingPassword(true);
                     setError('');
                     setNotice('');
+                    resetCaptcha();
                   }}
                 >
                   forgot password?
