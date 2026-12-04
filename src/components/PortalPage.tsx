@@ -1,6 +1,6 @@
 import React, { useEffect, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
-import { ExternalLink, Mail, Disc, Link2 } from 'lucide-react';
+import { ExternalLink, Mail, Disc, Link2, ArrowRight, Link } from 'lucide-react';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { EmailModal } from './EmailModal';
@@ -20,6 +20,7 @@ interface PortalItem {
   url: string;
   buttonLabel: string;
   icon: React.ReactNode;
+  external?: boolean;
 }
 
 const PORTAL_LINKS: PortalItem[] = [
@@ -30,6 +31,7 @@ const PORTAL_LINKS: PortalItem[] = [
     url: 'https://outlook.com/drunkponies.com',
     buttonLabel: 'open email portal',
     icon: <Mail className="w-4 h-4" />,
+    external: true,
   },
   {
     id: 'distro',
@@ -38,6 +40,16 @@ const PORTAL_LINKS: PortalItem[] = [
     url: 'https://web.labelcaster.com/signin',
     buttonLabel: 'open distro portal',
     icon: <Disc className="w-4 h-4" />,
+    external: true,
+  },
+  {
+    id: 'short-links',
+    title: 'short-link manager',
+    description: 'create, copy, and manage custom or random /s/ short links using your drunk ponies account.',
+    url: '/links',
+    buttonLabel: 'open short-link manager',
+    icon: <Link className="w-4 h-4" />,
+    external: false,
   },
   {
     id: 'smart-urls',
@@ -46,6 +58,7 @@ const PORTAL_LINKS: PortalItem[] = [
     url: 'https://forms.gle/1TJLSjMJrD7MKQAX7',
     buttonLabel: 'open smart urls form',
     icon: <Link2 className="w-4 h-4" />,
+    external: true,
   },
 ];
 
@@ -201,12 +214,16 @@ export const PortalPage: React.FC = () => {
           </section>
         ) : (
           <>
-            <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <a href="/links" className={authButtonClass}>
+                <Link className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>short-link manager</span>
+              </a>
               <button className={authButtonClass} onClick={signOut}>sign out</button>
             </div>
 
             {/* Portal Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               {PORTAL_LINKS.map((portal, index) => (
             <motion.section
               key={portal.id}
@@ -235,12 +252,16 @@ export const PortalPage: React.FC = () => {
               <div className="pt-2 border-t border-black/10 dark:border-white/25">
                 <a
                   href={portal.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={portal.external !== false ? '_blank' : undefined}
+                  rel={portal.external !== false ? 'noopener noreferrer' : undefined}
                   className="inline-flex items-center justify-center gap-2 w-full border border-black dark:border-white bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black px-4 py-2.5 text-xs sm:text-sm font-normal text-black dark:text-white transition-all duration-200 shadow-[2.5px_2.5px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2.5px_2.5px_0px_0px_rgba(255,255,255,1)] active:shadow-none active:translate-x-[1px] active:translate-y-[1px]"
                 >
                   <span>{portal.buttonLabel}</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  {portal.external !== false ? (
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : (
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
                 </a>
               </div>
             </motion.section>

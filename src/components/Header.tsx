@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { LogIn, User } from 'lucide-react';
 import {
   BRAND_LOGO_DIMENSIONS,
   BRAND_LOGO_FALLBACK_URL,
@@ -6,6 +7,7 @@ import {
 } from '../lib/imageAssets';
 import { useResilientImage } from '../lib/useResilientImage';
 import { ThemeToggleButton } from '../lib/theme';
+import { supabase } from '../lib/supabase';
 
 interface HeaderProps {
   currentPath?: string;
@@ -32,6 +34,26 @@ export const Header: React.FC<HeaderProps> = ({
     fallbackSrc: BRAND_LOGO_FALLBACK_URL,
   });
 
+  const [hasSession, setHasSession] = useState(false);
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (active) setHasSession(Boolean(data.session));
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setHasSession(Boolean(nextSession));
+    });
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
   const isTextOnlyRoute =
     currentPath === '/apply' ||
     currentPath === '/terms' ||
@@ -45,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
       }`}
     >
       {/* Left: Brand Logo from CDN with website-server fallback */}
-      <div className="flex items-center sm:w-20 md:w-28 shrink-0 order-1">
+      <div className="flex items-center sm:w-36 md:w-44 shrink-0 order-1">
         <a
           href="/"
           className="relative inline-flex items-center h-7 w-[34px] sm:h-11 sm:w-[54px] hover:opacity-75 transition-opacity"
@@ -135,8 +157,31 @@ export const Header: React.FC<HeaderProps> = ({
         </a>
       </nav>
 
-      {/* Right: Theme Toggle matching Left width to keep navigation centered */}
-      <div className="flex items-center justify-end sm:w-20 md:w-28 shrink-0 order-2 sm:order-3">
+      {/* Right: Supabase Login & Theme Toggle matching Left width to keep navigation centered */}
+      <div className="flex items-center justify-end gap-1.5 sm:gap-2 sm:w-36 md:w-44 shrink-0 order-2 sm:order-3">
+        <a
+          href="/portal"
+          id="header-login-btn"
+          aria-label={hasSession ? 'open portal dashboard' : 'sign in with supabase'}
+          title={hasSession ? 'portal' : 'login'}
+          className={`inline-flex items-center justify-center gap-1.5 border border-black dark:border-white px-2.5 py-1 text-[11px] sm:text-xs font-normal whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black dark:focus-visible:outline-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none ${
+            currentPath === '/portal'
+              ? 'bg-black dark:bg-white text-white dark:text-black'
+              : 'bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black'
+          }`}
+        >
+          {hasSession ? (
+            <>
+              <User className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>portal</span>
+            </>
+          ) : (
+            <>
+              <LogIn className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>login</span>
+            </>
+          )}
+        </a>
         <ThemeToggleButton />
       </div>
     </header>
