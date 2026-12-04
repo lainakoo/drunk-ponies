@@ -46,7 +46,7 @@ const PORTAL_LINKS: PortalItem[] = [
   {
     id: 'short-links',
     title: 'short-link manager',
-    description: 'create, copy, and manage custom or random /s/ short links using your drunk ponies account.',
+    description: 'create, copy, and manage custom or random dponi.es and /s/ short links using your drunk ponies account.',
     url: '/links',
     buttonLabel: 'open short-link manager',
     icon: <Link className="w-4 h-4" />,

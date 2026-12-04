@@ -8,6 +8,11 @@ export const supabase = supabaseUrl && supabasePublishableKey
   ? createClient(supabaseUrl, supabasePublishableKey)
   : null;
 
+export const SHORT_DOMAIN = (import.meta.env.VITE_SHORT_DOMAIN || 'dponi.es')
+  .trim()
+  .replace(/^https?:\/\//i, '')
+  .replace(/\/+$/, '');
+
 export type RedirectType = 301 | 302 | 307 | 308;
 
 export type CustomParamEntry = {
@@ -23,6 +28,10 @@ export type ShortLink = {
   meta_title?: string | null;
   meta_description?: string | null;
   meta_image?: string | null;
+  fallback_meta_title?: string | null;
+  fallback_meta_description?: string | null;
+  fallback_meta_image?: string | null;
+  meta_fetched_at?: string | null;
   notes?: string | null;
   tags?: string[] | null;
   utm_source?: string | null;
@@ -38,7 +47,7 @@ export type ShortLink = {
 };
 
 export const SHORT_LINK_FULL_SELECT =
-  'code,destination,created_at,updated_at,meta_title,meta_description,meta_image,notes,tags,utm_source,utm_medium,utm_campaign,utm_term,utm_content,custom_params,forward_params,redirect_type,is_active,expires_at';
+  'code,destination,created_at,updated_at,meta_title,meta_description,meta_image,fallback_meta_title,fallback_meta_description,fallback_meta_image,meta_fetched_at,notes,tags,utm_source,utm_medium,utm_campaign,utm_term,utm_content,custom_params,forward_params,redirect_type,is_active,expires_at';
 
 export const SHORT_LINK_BASIC_SELECT = 'code,destination,created_at';
 

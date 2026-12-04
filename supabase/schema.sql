@@ -7,6 +7,10 @@ create table if not exists public.short_links (
   meta_title text,
   meta_description text,
   meta_image text,
+  fallback_meta_title text,
+  fallback_meta_description text,
+  fallback_meta_image text,
+  meta_fetched_at timestamptz,
   notes text,
   tags text[] not null default '{}',
   utm_source text,
@@ -25,6 +29,10 @@ alter table public.short_links add column if not exists updated_at timestamptz n
 alter table public.short_links add column if not exists meta_title text;
 alter table public.short_links add column if not exists meta_description text;
 alter table public.short_links add column if not exists meta_image text;
+alter table public.short_links add column if not exists fallback_meta_title text;
+alter table public.short_links add column if not exists fallback_meta_description text;
+alter table public.short_links add column if not exists fallback_meta_image text;
+alter table public.short_links add column if not exists meta_fetched_at timestamptz;
 alter table public.short_links add column if not exists notes text;
 alter table public.short_links add column if not exists tags text[] not null default '{}';
 alter table public.short_links add column if not exists utm_source text;
@@ -37,6 +45,15 @@ alter table public.short_links add column if not exists forward_params boolean n
 alter table public.short_links add column if not exists redirect_type smallint not null default 302;
 alter table public.short_links add column if not exists is_active boolean not null default true;
 alter table public.short_links add column if not exists expires_at timestamptz;
+
+do $$
+begin
+  alter table public.short_links
+    add constraint short_links_fallback_meta_image_http_check
+    check (fallback_meta_image is null or fallback_meta_image = '' or fallback_meta_image ~* '^https?://');
+exception when duplicate_object then
+  null;
+end $$;
 
 do $$
 begin

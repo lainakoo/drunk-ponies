@@ -16,6 +16,9 @@ type ShortLinkRow = {
   meta_title?: string | null;
   meta_description?: string | null;
   meta_image?: string | null;
+  fallback_meta_title?: string | null;
+  fallback_meta_description?: string | null;
+  fallback_meta_image?: string | null;
   utm_source?: string | null;
   utm_medium?: string | null;
   utm_campaign?: string | null;
@@ -29,7 +32,7 @@ type ShortLinkRow = {
 };
 
 const FULL_SELECT =
-  'destination,meta_title,meta_description,meta_image,utm_source,utm_medium,utm_campaign,utm_term,utm_content,custom_params,forward_params,redirect_type,is_active,expires_at';
+  'destination,meta_title,meta_description,meta_image,fallback_meta_title,fallback_meta_description,fallback_meta_image,utm_source,utm_medium,utm_campaign,utm_term,utm_content,custom_params,forward_params,redirect_type,is_active,expires_at';
 
 const CRAWLER_UA_PATTERN =
   /(bot|crawl|spider|slurp|facebookexternalhit|twitterbot|slackbot|discordbot|whatsapp|telegrambot|linkedinbot|applebot|embedly|pinterest|vkshare|skypeuripreview|iframely|imessage)/i;
@@ -148,9 +151,16 @@ export default async function handler(request: VercelRequest, response: VercelRe
     }
 
     const finalUrl = safeUrl.toString();
-    const metaTitle = typeof link.meta_title === 'string' ? link.meta_title.trim() : '';
-    const metaDescription = typeof link.meta_description === 'string' ? link.meta_description.trim() : '';
-    const metaImageUrl = validateHttpUrl(link.meta_image);
+    const metaTitle =
+      (typeof link.meta_title === 'string' && link.meta_title.trim()) ||
+      (typeof link.fallback_meta_title === 'string' && link.fallback_meta_title.trim()) ||
+      '';
+    const metaDescription =
+      (typeof link.meta_description === 'string' && link.meta_description.trim()) ||
+      (typeof link.fallback_meta_description === 'string' && link.fallback_meta_description.trim()) ||
+      '';
+    const metaImageUrl =
+      validateHttpUrl(link.meta_image) ?? validateHttpUrl(link.fallback_meta_image);
     const hasCustomMeta = Boolean(metaTitle || metaDescription || metaImageUrl);
 
     const rawUserAgent = request.headers?.['user-agent'];

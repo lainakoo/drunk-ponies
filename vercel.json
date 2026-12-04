@@ -1,28 +1,35 @@
 {
   "redirects": [
-    { "source": "/twitter", "destination": "https://twitter.com/drunkponies", "permanent": true },
-    { "source": "/x", "destination": "https://twitter.com/drunkponies", "permanent": true },
-    { "source": "/instagram", "destination": "https://www.instagram.com/drunkponiesmg", "permanent": true },
-    { "source": "/ig", "destination": "https://www.instagram.com/drunkponiesmg", "permanent": true },
-    { "source": "/insta", "destination": "https://www.instagram.com/drunkponiesmg", "permanent": true },
-    { "source": "/youtube", "destination": "https://youtube.com/@drunkponies", "permanent": true },
-    { "source": "/yt", "destination": "https://youtube.com/@drunkponies", "permanent": true },
-    { "source": "/soundcloud", "destination": "https://soundcloud.com/drunkponies", "permanent": true },
-    { "source": "/sc", "destination": "https://soundcloud.com/drunkponies", "permanent": true },
-    { "source": "/bandcamp", "destination": "https://drunkponies.bandcamp.com", "permanent": true },
-    { "source": "/bc", "destination": "https://drunkponies.bandcamp.com", "permanent": true },
-    { "source": "/news", "destination": "https://news.drunkponies.com/", "permanent": true },
-    { "source": "/newsletter", "destination": "https://news.drunkponies.com/", "permanent": true },
-    { "source": "/store", "destination": "https://shop.drunkponies.com", "permanent": true },
-    { "source": "/shop", "destination": "https://shop.drunkponies.com", "permanent": true },
-    { "source": "/merch", "destination": "https://shop.drunkponies.com", "permanent": true },
-    { "source": "/email", "destination": "mailto:contact@drunkponies.com", "permanent": true },
-    { "source": "/contact", "destination": "mailto:contact@drunkponies.com", "permanent": true },
-    { "source": "/mail", "destination": "mailto:contact@drunkponies.com", "permanent": true }
+    { "source": "/", "has": [{ "type": "host", "value": "dponi.es" }], "destination": "https://drunkponies.com/", "permanent": false },
+    { "source": "/links", "has": [{ "type": "host", "value": "dponi.es" }], "destination": "https://drunkponies.com/links", "permanent": false },
+    { "source": "/twitter", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://twitter.com/drunkponies", "permanent": true },
+    { "source": "/x", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://twitter.com/drunkponies", "permanent": true },
+    { "source": "/instagram", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://www.instagram.com/drunkponiesmg", "permanent": true },
+    { "source": "/ig", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://www.instagram.com/drunkponiesmg", "permanent": true },
+    { "source": "/insta", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://www.instagram.com/drunkponiesmg", "permanent": true },
+    { "source": "/youtube", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://youtube.com/@drunkponies", "permanent": true },
+    { "source": "/yt", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://youtube.com/@drunkponies", "permanent": true },
+    { "source": "/soundcloud", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://soundcloud.com/drunkponies", "permanent": true },
+    { "source": "/sc", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://soundcloud.com/drunkponies", "permanent": true },
+    { "source": "/bandcamp", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://drunkponies.bandcamp.com", "permanent": true },
+    { "source": "/bc", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://drunkponies.bandcamp.com", "permanent": true },
+    { "source": "/news", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://news.drunkponies.com/", "permanent": true },
+    { "source": "/newsletter", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://news.drunkponies.com/", "permanent": true },
+    { "source": "/store", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://shop.drunkponies.com", "permanent": true },
+    { "source": "/shop", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://shop.drunkponies.com", "permanent": true },
+    { "source": "/merch", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://shop.drunkponies.com", "permanent": true },
+    { "source": "/email", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "mailto:contact@drunkponies.com", "permanent": true },
+    { "source": "/contact", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "mailto:contact@drunkponies.com", "permanent": true },
+    { "source": "/mail", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "mailto:contact@drunkponies.com", "permanent": true }
   ],
   "rewrites": [
     {
       "source": "/s/:code",
+      "destination": "/api/redirect"
+    },
+    {
+      "source": "/:code((?!api/|s/|links$|assets/|favicons?)[A-Za-z0-9_-]{3,40})",
+      "has": [{ "type": "host", "value": "dponi.es" }],
       "destination": "/api/redirect"
     },
     {

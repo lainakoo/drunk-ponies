@@ -13,6 +13,7 @@ import {
   LogOut,
   Pencil,
   Plus,
+  RefreshCw,
   Save,
   Search,
   SlidersHorizontal,
@@ -21,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  SHORT_DOMAIN,
   SHORT_LINK_BASIC_SELECT,
   SHORT_LINK_FULL_SELECT,
   buildResolvedDestination,
@@ -218,6 +220,13 @@ function authLinkType(): 'invite' | 'recovery' | null {
   return type === 'invite' || type === 'recovery' ? type : null;
 }
 
+type FallbackMetaPreview = {
+  title?: string | null;
+  description?: string | null;
+  image?: string | null;
+  fetchedAt?: string | null;
+};
+
 type DraftFieldsSectionProps = {
   draft: LinkDraft;
   onChange: (updater: (current: LinkDraft) => LinkDraft) => void;
@@ -226,6 +235,9 @@ type DraftFieldsSectionProps = {
   allowCodeEdit: boolean;
   previewHost: string;
   previewCode: string;
+  fallbackMeta?: FallbackMetaPreview;
+  onRefreshPreview?: () => void;
+  refreshingPreview?: boolean;
 };
 
 function DraftFieldsSection({
@@ -236,6 +248,9 @@ function DraftFieldsSection({
   allowCodeEdit,
   previewHost,
   previewCode,
+  fallbackMeta,
+  onRefreshPreview,
+  refreshingPreview = false,
 }: DraftFieldsSectionProps) {
   const customRecord = useMemo(
     () => customParamsArrayToRecord(draft.customParams),
@@ -356,7 +371,7 @@ function DraftFieldsSection({
               <span>short code</span>
               <div className="flex items-center border border-black/35 dark:border-white/40 bg-white dark:bg-black focus-within:border-black dark:focus-within:border-white transition-colors">
                 <span className="whitespace-nowrap border-r border-black/20 dark:border-white/25 px-3 py-2.5 text-xs font-mono normal-case text-neutral-600 dark:text-neutral-400">
-                  /s/
+                  {SHORT_DOMAIN}/
                 </span>
                 <input
                   className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm normal-case text-black dark:text-white outline-none placeholder:text-neutral-400 dark:placeholder:text-neutral-500"
@@ -368,6 +383,9 @@ function DraftFieldsSection({
                   }
                 />
               </div>
+              <span className="block text-[11px] font-mono normal-case text-neutral-500 dark:text-neutral-400">
+                also at {previewHost}/s/{draft.code.trim() || 'code'}
+              </span>
             </label>
 
             <div className="space-y-1.5 text-xs text-black dark:text-white">
@@ -410,107 +428,152 @@ function DraftFieldsSection({
         </div>
       )}
 
-      {activeTab === 'metadata' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label className="block space-y-1.5 text-xs text-black dark:text-white">
-              <span>preview title (og:title)</span>
-              <input
-                className={compactInputClass}
-                type="text"
-                placeholder="new single out now — drunk ponies"
-                value={draft.metaTitle}
-                onChange={(event) =>
-                  onChange((current) => ({ ...current, metaTitle: event.target.value }))
-                }
-              />
-            </label>
+      {activeTab === 'metadata' && (() => {
+        const effectiveTitle = draft.metaTitle.trim() || fallbackMeta?.title?.trim() || '';
+        const effectiveDescription =
+          draft.metaDescription.trim() || fallbackMeta?.description?.trim() || '';
+        const effectiveImage = draft.metaImage.trim() || fallbackMeta?.image?.trim() || '';
+        const hasAnyPreview = Boolean(effectiveTitle || effectiveDescription || effectiveImage);
+        const isUsingFallbackOnly =
+          !draft.metaTitle.trim() &&
+          !draft.metaDescription.trim() &&
+          !draft.metaImage.trim() &&
+          Boolean(
+            fallbackMeta?.title?.trim() ||
+              fallbackMeta?.description?.trim() ||
+              fallbackMeta?.image?.trim(),
+          );
 
-            <label className="block space-y-1.5 text-xs text-black dark:text-white">
-              <span>preview image url (og:image)</span>
-              <input
-                className={compactInputClass}
-                type="url"
-                placeholder="https://drunkponies.com/cover.jpg"
-                value={draft.metaImage}
-                onChange={(event) =>
-                  onChange((current) => ({ ...current, metaImage: event.target.value }))
-                }
-              />
-            </label>
-          </div>
-
-          <label className="block space-y-1.5 text-xs text-black dark:text-white">
-            <span>preview description (og:description)</span>
-            <textarea
-              className={`${compactInputClass} min-h-[68px] resize-y`}
-              placeholder="listen across all platforms, grab vinyl, and view tour dates."
-              value={draft.metaDescription}
-              onChange={(event) =>
-                onChange((current) => ({ ...current, metaDescription: event.target.value }))
-              }
-            />
-          </label>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label className="block space-y-1.5 text-xs text-black dark:text-white">
-              <span>internal notes</span>
-              <input
-                className={compactInputClass}
-                type="text"
-                placeholder="bio link for fall tour announcement"
-                value={draft.notes}
-                onChange={(event) =>
-                  onChange((current) => ({ ...current, notes: event.target.value }))
-                }
-              />
-            </label>
-
-            <label className="block space-y-1.5 text-xs text-black dark:text-white">
-              <span>tags (comma separated)</span>
-              <input
-                className={compactInputClass}
-                type="text"
-                placeholder="release, press, merch"
-                value={draft.tagsText}
-                onChange={(event) =>
-                  onChange((current) => ({ ...current, tagsText: event.target.value }))
-                }
-              />
-            </label>
-          </div>
-
-          {(draft.metaTitle.trim() || draft.metaDescription.trim() || draft.metaImage.trim()) && (
-            <div className="border border-black dark:border-white bg-neutral-50 dark:bg-neutral-950 p-3 space-y-2">
-              <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
-                social preview card
-              </div>
-              <div className="border border-black/25 dark:border-white/30 bg-white dark:bg-black overflow-hidden">
-                {isValidHttpUrl(draft.metaImage) && (
-                  <img
-                    src={draft.metaImage.trim()}
-                    alt={draft.metaTitle.trim() || 'link preview'}
-                    className="w-full max-h-40 object-cover border-b border-black/20 dark:border-white/25"
+        return (
+          <div className="space-y-4">
+            {onRefreshPreview && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border border-black/15 dark:border-white/25 bg-white dark:bg-black px-3 py-2 text-[11px] text-neutral-600 dark:text-neutral-400">
+                <span>
+                  {fallbackMeta?.fetchedAt
+                    ? `auto metadata fetched ${new Date(fallbackMeta.fetchedAt).toLocaleString()}`
+                    : 'leave fields blank to auto-use destination page metadata when available.'}
+                </span>
+                <button
+                  type="button"
+                  onClick={onRefreshPreview}
+                  disabled={refreshingPreview}
+                  className="inline-flex items-center gap-1.5 border border-black dark:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black px-2.5 py-1 text-[11px] transition-colors cursor-pointer disabled:opacity-40"
+                >
+                  <RefreshCw
+                    className={`w-3 h-3 ${refreshingPreview ? 'animate-spin' : ''}`}
+                    aria-hidden="true"
                   />
-                )}
-                <div className="p-3 space-y-1">
-                  <div className="text-[11px] font-mono normal-case text-neutral-500 dark:text-neutral-400">
-                    {previewHost}/s/{previewCode || 'code'}
-                  </div>
-                  <div className="text-xs sm:text-sm font-normal normal-case text-black dark:text-white">
-                    {draft.metaTitle.trim() || 'drunk ponies'}
-                  </div>
-                  {draft.metaDescription.trim() && (
-                    <div className="text-xs normal-case text-neutral-600 dark:text-neutral-400 line-clamp-2">
-                      {draft.metaDescription.trim()}
-                    </div>
+                  <span>{refreshingPreview ? 'refreshing…' : 'refresh preview'}</span>
+                </button>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label className="block space-y-1.5 text-xs text-black dark:text-white">
+                <span>preview title (og:title)</span>
+                <input
+                  className={compactInputClass}
+                  type="text"
+                  placeholder={fallbackMeta?.title?.trim() || 'new single out now — drunk ponies'}
+                  value={draft.metaTitle}
+                  onChange={(event) =>
+                    onChange((current) => ({ ...current, metaTitle: event.target.value }))
+                  }
+                />
+              </label>
+
+              <label className="block space-y-1.5 text-xs text-black dark:text-white">
+                <span>preview image url (og:image)</span>
+                <input
+                  className={compactInputClass}
+                  type="url"
+                  placeholder={fallbackMeta?.image?.trim() || 'https://drunkponies.com/cover.jpg'}
+                  value={draft.metaImage}
+                  onChange={(event) =>
+                    onChange((current) => ({ ...current, metaImage: event.target.value }))
+                  }
+                />
+              </label>
+            </div>
+
+            <label className="block space-y-1.5 text-xs text-black dark:text-white">
+              <span>preview description (og:description)</span>
+              <textarea
+                className={`${compactInputClass} min-h-[68px] resize-y`}
+                placeholder={
+                  fallbackMeta?.description?.trim() ||
+                  'listen across all platforms, grab vinyl, and view tour dates.'
+                }
+                value={draft.metaDescription}
+                onChange={(event) =>
+                  onChange((current) => ({ ...current, metaDescription: event.target.value }))
+                }
+              />
+            </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label className="block space-y-1.5 text-xs text-black dark:text-white">
+                <span>internal notes</span>
+                <input
+                  className={compactInputClass}
+                  type="text"
+                  placeholder="bio link for fall tour announcement"
+                  value={draft.notes}
+                  onChange={(event) =>
+                    onChange((current) => ({ ...current, notes: event.target.value }))
+                  }
+                />
+              </label>
+
+              <label className="block space-y-1.5 text-xs text-black dark:text-white">
+                <span>tags (comma separated)</span>
+                <input
+                  className={compactInputClass}
+                  type="text"
+                  placeholder="release, press, merch"
+                  value={draft.tagsText}
+                  onChange={(event) =>
+                    onChange((current) => ({ ...current, tagsText: event.target.value }))
+                  }
+                />
+              </label>
+            </div>
+
+            {hasAnyPreview && (
+              <div className="border border-black dark:border-white bg-neutral-50 dark:bg-neutral-950 p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-neutral-600 dark:text-neutral-400">
+                  <span>social preview card</span>
+                  <span>
+                    {isUsingFallbackOnly ? 'auto-fetched from destination' : 'custom + fallback'}
+                  </span>
+                </div>
+                <div className="border border-black/25 dark:border-white/30 bg-white dark:bg-black overflow-hidden">
+                  {isValidHttpUrl(effectiveImage) && (
+                    <img
+                      src={effectiveImage}
+                      alt={effectiveTitle || 'link preview'}
+                      className="w-full max-h-40 object-cover border-b border-black/20 dark:border-white/25"
+                    />
                   )}
+                  <div className="p-3 space-y-1">
+                    <div className="text-[11px] font-mono normal-case text-neutral-500 dark:text-neutral-400">
+                      {SHORT_DOMAIN}/{previewCode || 'code'}
+                    </div>
+                    <div className="text-xs sm:text-sm font-normal normal-case text-black dark:text-white">
+                      {effectiveTitle || 'drunk ponies'}
+                    </div>
+                    {effectiveDescription && (
+                      <div className="text-xs normal-case text-neutral-600 dark:text-neutral-400 line-clamp-2">
+                        {effectiveDescription}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
-        </div>
-      )}
+            )}
+          </div>
+        );
+      })()}
 
       {activeTab === 'variables' && (
         <div className="space-y-5">
@@ -776,6 +839,7 @@ export function ShortLinksPage() {
   const [editTab, setEditTab] = useState<EditorTab>('url');
   const [editError, setEditError] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
+  const [refreshingPreviewCode, setRefreshingPreviewCode] = useState<string | null>(null);
 
   // Search / filter
   const [searchQuery, setSearchQuery] = useState('');
@@ -859,6 +923,8 @@ export function ShortLinksPage() {
         link.destination,
         link.meta_title ?? '',
         link.meta_description ?? '',
+        link.fallback_meta_title ?? '',
+        link.fallback_meta_description ?? '',
         link.notes ?? '',
         link.utm_campaign ?? '',
         ...(Array.isArray(link.tags) ? link.tags : []),
@@ -1100,11 +1166,52 @@ export function ShortLinksPage() {
         current.map((item) => (item.code === editingCode ? updatedLink : item)),
       );
       setEditingCode(null);
-      setNotice(`updated /s/${updatedLink.code}`);
+      setNotice(`updated ${SHORT_DOMAIN}/${updatedLink.code}`);
     } catch (saveError) {
       setEditError(formatError(saveError));
     } finally {
       setSavingEdit(false);
+    }
+  }
+
+  async function refreshLinkPreview(code: string) {
+    if (!supabase) return;
+    setRefreshingPreviewCode(code);
+    setEditError('');
+    setNotice('');
+
+    try {
+      const { error: fnError } = await supabase.functions.invoke('sync-link-embed', {
+        body: { code },
+      });
+
+      if (fnError) {
+        setEditError(fnError.message || 'could not refresh destination preview');
+        return;
+      }
+
+      const { data, error: fetchError } = await supabase
+        .from('short_links')
+        .select(SHORT_LINK_FULL_SELECT)
+        .eq('code', code)
+        .single();
+
+      if (fetchError) {
+        setEditError(fetchError.message || 'refreshed preview, but could not reload link');
+        return;
+      }
+
+      if (data) {
+        const refreshed = data as unknown as ShortLink;
+        setLinks((current) =>
+          current.map((item) => (item.code === code ? refreshed : item)),
+        );
+        setNotice(`refreshed preview for ${SHORT_DOMAIN}/${code}`);
+      }
+    } catch (refreshError) {
+      setEditError(formatError(refreshError));
+    } finally {
+      setRefreshingPreviewCode(null);
     }
   }
 
@@ -1118,10 +1225,13 @@ export function ShortLinksPage() {
     }
   }
 
-  async function copyLink(code: string) {
-    const value = `${window.location.origin}/s/${code}`;
+  async function copyLink(code: string, target: 'short' | 'site' = 'short') {
+    const value =
+      target === 'short'
+        ? `https://${SHORT_DOMAIN}/${code}`
+        : `${window.location.origin}/s/${code}`;
     await navigator.clipboard.writeText(value);
-    setCopied(code);
+    setCopied(`${target}:${code}`);
     window.setTimeout(() => setCopied(''), 1600);
   }
 
@@ -1186,7 +1296,7 @@ export function ShortLinksPage() {
           </h1>
           <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 font-normal">
             {session
-              ? 'create, edit destination urls, customize social metadata, and attach redirect variables.'
+              ? `create, edit destination urls, customize social metadata, and share links on ${SHORT_DOMAIN} and /s/.`
               : 'sign in with your approved drunk ponies account to manage short links.'}
           </p>
         </header>
@@ -1405,18 +1515,23 @@ export function ShortLinksPage() {
                     we&apos;ll generate a unique 8-character code using letters and numbers.
                   </p>
                 ) : (
-                  <div className="flex items-center border border-black/35 dark:border-white/40 bg-white dark:bg-black focus-within:border-black dark:focus-within:border-white transition-colors">
-                    <span className="whitespace-nowrap border-r border-black/20 dark:border-white/25 px-3 py-2.5 text-xs font-mono normal-case text-neutral-600 dark:text-neutral-400">
-                      /s/
-                    </span>
-                    <input
-                      className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm normal-case text-black dark:text-white outline-none placeholder:text-neutral-400 dark:placeholder:text-neutral-500"
-                      placeholder="release-name"
-                      value={createDraft.code}
-                      onChange={(event) =>
-                        setCreateDraft((current) => ({ ...current, code: event.target.value }))
-                      }
-                    />
+                  <div className="space-y-1.5">
+                    <div className="flex items-center border border-black/35 dark:border-white/40 bg-white dark:bg-black focus-within:border-black dark:focus-within:border-white transition-colors">
+                      <span className="whitespace-nowrap border-r border-black/20 dark:border-white/25 px-3 py-2.5 text-xs font-mono normal-case text-neutral-600 dark:text-neutral-400">
+                        {SHORT_DOMAIN}/
+                      </span>
+                      <input
+                        className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm normal-case text-black dark:text-white outline-none placeholder:text-neutral-400 dark:placeholder:text-neutral-500"
+                        placeholder="release-name"
+                        value={createDraft.code}
+                        onChange={(event) =>
+                          setCreateDraft((current) => ({ ...current, code: event.target.value }))
+                        }
+                      />
+                    </div>
+                    <p className="text-[11px] font-mono normal-case text-neutral-500 dark:text-neutral-400">
+                      also resolves at {window.location.host}/s/{createDraft.code.trim() || 'release-name'}
+                    </p>
                   </div>
                 )}
               </fieldset>
@@ -1481,11 +1596,18 @@ export function ShortLinksPage() {
                   {filteredLinks.map((link) => {
                     const isEditing = editingCode === link.code;
                     const varCount = countLinkVariables(link);
-                    const hasMeta = Boolean(
+                    const hasCustomMeta = Boolean(
                       link.meta_title?.trim() ||
                         link.meta_description?.trim() ||
                         link.meta_image?.trim(),
                     );
+                    const hasFallbackMeta = Boolean(
+                      link.fallback_meta_title?.trim() ||
+                        link.fallback_meta_description?.trim() ||
+                        link.fallback_meta_image?.trim(),
+                    );
+                    const effectiveTitle =
+                      link.meta_title?.trim() || link.fallback_meta_title?.trim() || '';
                     const isExpired =
                       Boolean(link.expires_at) && Date.parse(link.expires_at!) <= Date.now();
                     const isPaused = link.is_active === false;
@@ -1498,15 +1620,27 @@ export function ShortLinksPage() {
                           <div className="min-w-0 space-y-1.5">
                             <div className="flex flex-wrap items-center gap-2">
                               <a
-                                href={`/s/${encodeURIComponent(link.code)}`}
+                                href={`https://${SHORT_DOMAIN}/${encodeURIComponent(link.code)}`}
                                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm normal-case underline underline-offset-4 text-black dark:text-white hover:opacity-60 transition-opacity break-all"
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                <span>
+                                  {SHORT_DOMAIN}/{link.code}
+                                </span>
+                                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              </a>
+
+                              <a
+                                href={`/s/${encodeURIComponent(link.code)}`}
+                                className="inline-flex items-center gap-1 text-[11px] font-mono normal-case text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white underline underline-offset-4 transition-colors break-all"
                                 target="_blank"
                                 rel="noreferrer"
                               >
                                 <span>
                                   {window.location.host}/s/{link.code}
                                 </span>
-                                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
                               </a>
 
                               {isPaused && (
@@ -1524,10 +1658,16 @@ export function ShortLinksPage() {
                                   {link.redirect_type}
                                 </span>
                               )}
-                              {hasMeta && (
+                              {hasCustomMeta ? (
                                 <span className="border border-black/40 dark:border-white/40 px-1.5 py-0.5 text-[10px]">
                                   meta
                                 </span>
+                              ) : (
+                                hasFallbackMeta && (
+                                  <span className="border border-black/25 dark:border-white/30 px-1.5 py-0.5 text-[10px] text-neutral-600 dark:text-neutral-400">
+                                    auto meta
+                                  </span>
+                                )
                               )}
                               {varCount > 0 && (
                                 <span className="border border-black/40 dark:border-white/40 px-1.5 py-0.5 text-[10px]">
@@ -1540,11 +1680,11 @@ export function ShortLinksPage() {
                               {hasVariables ? resolvedUrl : link.destination}
                             </p>
 
-                            {(link.meta_title?.trim() || link.notes?.trim() || (link.tags && link.tags.length > 0)) && (
+                            {(effectiveTitle || link.notes?.trim() || (link.tags && link.tags.length > 0)) && (
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-neutral-600 dark:text-neutral-400">
-                                {link.meta_title?.trim() && (
+                                {effectiveTitle && (
                                   <span className="normal-case text-black dark:text-neutral-200 truncate max-w-xs">
-                                    {link.meta_title.trim()}
+                                    {effectiveTitle}
                                   </span>
                                 )}
                                 {link.notes?.trim() && (
@@ -1566,7 +1706,35 @@ export function ShortLinksPage() {
                             )}
                           </div>
 
-                          <div className="flex shrink-0 items-center gap-2">
+                          <div className="flex flex-wrap shrink-0 items-center gap-2">
+                            <button
+                              type="button"
+                              className={buttonClass}
+                              onClick={() => copyLink(link.code, 'short')}
+                              aria-label={`copy ${SHORT_DOMAIN} short link`}
+                            >
+                              {copied === `short:${link.code}` ? (
+                                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                              )}
+                              <span className="normal-case">
+                                {copied === `short:${link.code}` ? 'copied' : SHORT_DOMAIN}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              className={buttonClass}
+                              onClick={() => copyLink(link.code, 'site')}
+                              aria-label="copy /s/ short link"
+                            >
+                              {copied === `site:${link.code}` ? (
+                                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                              )}
+                              <span>{copied === `site:${link.code}` ? 'copied' : '/s/'}</span>
+                            </button>
                             <button
                               type="button"
                               className={`${buttonClass} ${
@@ -1580,19 +1748,6 @@ export function ShortLinksPage() {
                             >
                               <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>{isEditing ? 'editing' : 'edit'}</span>
-                            </button>
-                            <button
-                              type="button"
-                              className={buttonClass}
-                              onClick={() => copyLink(link.code)}
-                              aria-label="copy short link"
-                            >
-                              {copied === link.code ? (
-                                <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                              ) : (
-                                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                              )}
-                              <span>{copied === link.code ? 'copied' : 'copy'}</span>
                             </button>
                             <button
                               type="button"
@@ -1613,7 +1768,7 @@ export function ShortLinksPage() {
                           >
                             <div className="flex items-center justify-between gap-3 border-b border-black/15 dark:border-white/25 pb-3">
                               <div className="text-xs sm:text-sm font-normal normal-case text-black dark:text-white">
-                                editing <span className="font-mono">/s/{link.code}</span>
+                                editing <span className="font-mono">{SHORT_DOMAIN}/{link.code}</span>
                               </div>
                               <button
                                 type="button"
@@ -1636,6 +1791,14 @@ export function ShortLinksPage() {
                               allowCodeEdit={true}
                               previewHost={window.location.host}
                               previewCode={editDraft.code.trim() || link.code}
+                              fallbackMeta={{
+                                title: link.fallback_meta_title,
+                                description: link.fallback_meta_description,
+                                image: link.fallback_meta_image,
+                                fetchedAt: link.meta_fetched_at,
+                              }}
+                              onRefreshPreview={() => refreshLinkPreview(link.code)}
+                              refreshingPreview={refreshingPreviewCode === link.code}
                             />
 
                             {editError && (
