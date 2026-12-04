@@ -1,3 +1,6 @@
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
 import { FormEvent, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { ArrowUpRight, Check, Copy, Link2, LogOut, Plus, Trash2 } from 'lucide-react';
@@ -5,14 +8,28 @@ import { supabase, type ShortLink } from '../lib/supabase';
 
 const inputClass = 'w-full border border-black/25 dark:border-white/25 bg-transparent px-3 py-2.5 text-sm outline-none focus:border-black dark:focus:border-white';
 const buttonClass = 'inline-flex items-center justify-center gap-2 border border-black dark:border-white px-4 py-2.5 text-xs uppercase tracking-wider transition-colors hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black disabled:cursor-not-allowed disabled:opacity-40';
+const codeModeClass = 'inline-flex items-center gap-2 border border-black/25 px-3 py-2 text-xs dark:border-white/25';
+
 function formatError(error: unknown) {
   return error instanceof Error ? error.message : 'something went wrong. please try again.';
 }
 
 function makeCode() {
   const alphabet = '23456789abcdefghjkmnpqrstuvwxyz';
-  const values = crypto.getRandomValues(new Uint8Array(7));
-  return Array.from(values, (value) => alphabet[value % alphabet.length]).join('');
+  const maxUnbiasedByte = Math.floor(256 / alphabet.length) * alphabet.length;
+  const values = new Uint8Array(16);
+  let code = '';
+
+  while (code.length < 8) {
+    crypto.getRandomValues(values);
+    for (const value of values) {
+      if (value >= maxUnbiasedByte) continue;
+      code += alphabet[value % alphabet.length];
+      if (code.length === 8) break;
+    }
+  }
+
+  return code;
 }
 
 function authLinkType(): 'invite' | 'recovery' | null {
@@ -32,6 +49,7 @@ export function ShortLinksPage() {
   const [passwordFlow, setPasswordFlow] = useState<'invite' | 'recovery' | null>(authLinkType);
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [destination, setDestination] = useState('');
+  const [codeMode, setCodeMode] = useState<'random' | 'custom'>('random');
   const [customCode, setCustomCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -115,31 +133,62 @@ export function ShortLinksPage() {
     event.preventDefault();
     if (!supabase || !session?.user) return;
     setBusy(true); setError(''); setNotice('');
-    let parsed: URL;
-    try { parsed = new URL(destination.trim()); }
-    catch { setError('enter a complete URL starting with https://'); setBusy(false); return; }
-    if (!['http:', 'https:'].includes(parsed.protocol)) {
-      setError('only http and https links are supported'); setBusy(false); return;
+    try {
+      let parsed: URL;
+      try { parsed = new URL(destination.trim()); }
+      catch { setError('enter a complete URL starting with https://'); return; }
+      if (!['http:', 'https:'].includes(parsed.protocol)) {
+        setError('only http and https links are supported');
+        return;
+      }
+
+      const code = customCode.trim();
+      if (codeMode === 'custom' && !/^[a-zA-Z0-9_-]{3,40}$/.test(code)) {
+        setError('use 3–40 letters, numbers, hyphens, or underscores for the short code');
+        return;
+      }
+
+      let createdLink: ShortLink | null = null;
+      let insertError: { code: string; message: string; details?: string | null; hint?: string | null } | null = null;
+      const attempts = codeMode === 'random' ? 5 : 1;
+
+      for (let attempt = 0; attempt < attempts; attempt += 1) {
+        const nextCode = codeMode === 'random' ? makeCode() : code;
+        const { data, error: dbError } = await supabase
+          .from('short_links')
+          .insert({ code: nextCode, destination: parsed.toString(), user_id: session.user.id })
+          .select('code,destination,created_at')
+          .single();
+
+        if (dbError) {
+          if (codeMode === 'random' && dbError.code === '23505') continue;
+          insertError = dbError;
+          break;
+        }
+
+        createdLink = data as ShortLink;
+        break;
+      }
+
+      if (insertError) {
+        if (insertError.code === '23505') setError('that short code is already taken');
+        else {
+          const diagnostic = [insertError.message, insertError.details, insertError.hint].filter(Boolean).join(' — ');
+          setError(`could not create the link (${insertError.code}): ${diagnostic}`);
+        }
+      } else if (!createdLink) {
+        setError('could not generate a unique short code. please try again.');
+      } else {
+        setLinks((current) => [createdLink!, ...current]);
+        setDestination('');
+        setCustomCode('');
+        setNotice('short link created');
+      }
+    } catch (createError) {
+      setError(`could not create the link: ${formatError(createError)}`);
+    } finally {
+      setBusy(false);
     }
-    const code = customCode.trim() || makeCode();
-    if (!/^[a-zA-Z0-9_-]{3,40}$/.test(code)) {
-      setError('use 3–40 letters, numbers, hyphens, or underscores for the short code'); setBusy(false); return;
-    }
-    const { data, error: insertError } = await supabase
-      .from('short_links')
-      .insert({ code, destination: parsed.toString(), user_id: session.user.id })
-      .select('code,destination,created_at')
-      .single();
-    if (insertError) {
-      if (insertError.code === '23505') setError('that short code is already taken');
-      else if (insertError.code === '42501' || insertError.code === 'PGRST301') setError('your session needs to be refreshed. Sign out, sign in again, and retry.');
-      else setError(`could not create the link: ${insertError.message}`);
-    }
-    else {
-      setLinks((current) => [data as ShortLink, ...current]);
-      setDestination(''); setCustomCode(''); setNotice('short link created');
-    }
-    setBusy(false);
   }
 
   async function removeLink(code: string) {
@@ -206,7 +255,24 @@ export function ShortLinksPage() {
             <form onSubmit={createLink} className="mt-8 space-y-4 border border-black/20 p-5 dark:border-white/25 sm:p-6">
               <div className="flex items-center gap-2 text-xs uppercase tracking-widest"><Link2 size={15} /> create a short link</div>
               <label className="block space-y-2 text-xs uppercase tracking-wider">destination URL<input className={inputClass} type="url" placeholder="https://example.com/page" required value={destination} onChange={(event) => setDestination(event.target.value)} /></label>
-              <label className="block space-y-2 text-xs uppercase tracking-wider">custom code <span className="normal-case tracking-normal opacity-50">(optional)</span><div className="flex items-center border border-black/25 dark:border-white/25"><span className="whitespace-nowrap border-r border-black/20 px-3 py-2.5 text-xs opacity-50 dark:border-white/25">/s/</span><input className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none" placeholder="release-name" value={customCode} onChange={(event) => setCustomCode(event.target.value)} /></div></label>
+              <fieldset className="space-y-2">
+                <legend className="text-xs uppercase tracking-wider">short code</legend>
+                <div className="flex flex-wrap gap-2">
+                  <label className={`${codeModeClass} cursor-pointer`}>
+                    <input type="radio" name="code-mode" value="random" checked={codeMode === 'random'} onChange={() => setCodeMode('random')} />
+                    random code
+                  </label>
+                  <label className={`${codeModeClass} cursor-pointer`}>
+                    <input type="radio" name="code-mode" value="custom" checked={codeMode === 'custom'} onChange={() => setCodeMode('custom')} />
+                    custom code
+                  </label>
+                </div>
+                {codeMode === 'random' ? (
+                  <p className="text-xs opacity-55">we’ll generate a unique 8-character code using letters and numbers.</p>
+                ) : (
+                  <div className="flex items-center border border-black/25 dark:border-white/25"><span className="whitespace-nowrap border-r border-black/20 px-3 py-2.5 text-xs opacity-50 dark:border-white/25">/s/</span><input className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none" placeholder="release-name" value={customCode} onChange={(event) => setCustomCode(event.target.value)} /></div>
+                )}
+              </fieldset>
               <button className={buttonClass} disabled={busy}><Plus size={15} /> {busy ? 'creating…' : 'create link'}</button>
             </form>
 

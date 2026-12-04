@@ -1,3 +1,6 @@
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
 # Short links setup
 
 The dashboard lives at `/links`, and created short links use `/s/<code>` on the same domain as this site. The `/s/` route is handled by a Vercel Function and the short-link data lives in Supabase.
@@ -27,8 +30,10 @@ Add these values to the Vercel project for Production and any Preview environmen
 
 Redeploy after adding or changing environment variables. `.env.example` lists the same names for local setup.
 
-## 4. Deploy and use
+## 4. Create and use short links
 
-Deploy the repository to Vercel. Visit `https://your-domain/links`, sign in with an approved account, then create links. Links look like `https://your-domain/s/release-name`.
+At `/links`, choose **random code** to create a unique eight-character alphanumeric code, or choose **custom code** to set one yourself. The finished link looks like `https://your-domain/s/abc123xy`.
+
+Deploy the repository to Vercel. Sign in with an invited account, then create links.
 
 If you want a dedicated short domain, add it to this same Vercel project in Project Settings → Domains and set its DNS records as Vercel directs. The dashboard will then produce links using whichever domain the user opened it on.
