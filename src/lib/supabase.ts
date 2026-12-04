@@ -26,6 +26,34 @@ export function formatAuthErrorMessage(message: string, hasTurnstileKey: boolean
   return message;
 }
 
+export interface DefaultBrandShortLink {
+  code: string;
+  label: string;
+  destination: string;
+}
+
+export const DEFAULT_BRAND_SHORT_LINKS: DefaultBrandShortLink[] = [
+  { code: 'twitter', label: 'twitter', destination: 'https://drunkponies.com/twitter' },
+  { code: 'x', label: 'x (twitter)', destination: 'https://drunkponies.com/x' },
+  { code: 'instagram', label: 'instagram', destination: 'https://drunkponies.com/instagram' },
+  { code: 'ig', label: 'ig (instagram)', destination: 'https://drunkponies.com/ig' },
+  { code: 'insta', label: 'insta (instagram)', destination: 'https://drunkponies.com/insta' },
+  { code: 'youtube', label: 'youtube', destination: 'https://drunkponies.com/youtube' },
+  { code: 'yt', label: 'yt (youtube)', destination: 'https://drunkponies.com/yt' },
+  { code: 'soundcloud', label: 'soundcloud', destination: 'https://drunkponies.com/soundcloud' },
+  { code: 'sc', label: 'sc (soundcloud)', destination: 'https://drunkponies.com/sc' },
+  { code: 'bandcamp', label: 'bandcamp', destination: 'https://drunkponies.com/bandcamp' },
+  { code: 'bc', label: 'bc (bandcamp)', destination: 'https://drunkponies.com/bc' },
+  { code: 'news', label: 'news', destination: 'https://drunkponies.com/news' },
+  { code: 'newsletter', label: 'newsletter', destination: 'https://drunkponies.com/newsletter' },
+  { code: 'store', label: 'store', destination: 'https://drunkponies.com/store' },
+  { code: 'shop', label: 'shop', destination: 'https://drunkponies.com/shop' },
+  { code: 'merch', label: 'merch', destination: 'https://drunkponies.com/merch' },
+  { code: 'email', label: 'email', destination: 'https://drunkponies.com/email' },
+  { code: 'contact', label: 'contact', destination: 'https://drunkponies.com/contact' },
+  { code: 'mail', label: 'mail', destination: 'https://drunkponies.com/mail' },
+];
+
 export type RedirectType = 301 | 302 | 307 | 308;
 
 export type CustomParamEntry = {

@@ -2,6 +2,11 @@
   "redirects": [
     { "source": "/", "has": [{ "type": "host", "value": "dponi.es" }], "destination": "https://drunkponies.com/", "permanent": false },
     { "source": "/links", "has": [{ "type": "host", "value": "dponi.es" }], "destination": "https://drunkponies.com/links", "permanent": false },
+    { "source": "/x", "has": [{ "type": "host", "value": "dponi.es" }], "destination": "https://drunkponies.com/x", "permanent": true },
+    { "source": "/ig", "has": [{ "type": "host", "value": "dponi.es" }], "destination": "https://drunkponies.com/ig", "permanent": true },
+    { "source": "/yt", "has": [{ "type": "host", "value": "dponi.es" }], "destination": "https://drunkponies.com/yt", "permanent": true },
+    { "source": "/sc", "has": [{ "type": "host", "value": "dponi.es" }], "destination": "https://drunkponies.com/sc", "permanent": true },
+    { "source": "/bc", "has": [{ "type": "host", "value": "dponi.es" }], "destination": "https://drunkponies.com/bc", "permanent": true },
     { "source": "/twitter", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://twitter.com/drunkponies", "permanent": true },
     { "source": "/x", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://twitter.com/drunkponies", "permanent": true },
     { "source": "/instagram", "has": [{ "type": "host", "value": "drunkponies.com" }], "destination": "https://www.instagram.com/drunkponiesmg", "permanent": true },

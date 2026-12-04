@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  DEFAULT_BRAND_SHORT_LINKS,
   SHORT_DOMAIN,
   SHORT_LINK_BASIC_SELECT,
   SHORT_LINK_FULL_SELECT,
@@ -862,6 +863,7 @@ export function ShortLinksPage() {
 
   // Search / filter
   const [searchQuery, setSearchQuery] = useState('');
+  const [showDefaultLinks, setShowDefaultLinks] = useState(false);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -1921,6 +1923,89 @@ export function ShortLinksPage() {
                             </div>
                           </form>
                         )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+
+            {/* Built-in Default dponi.es Links */}
+            <section className="border border-black dark:border-white bg-white dark:bg-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)]">
+              <button
+                type="button"
+                onClick={() => setShowDefaultLinks((open) => !open)}
+                aria-expanded={showDefaultLinks}
+                className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left hover:bg-neutral-50 dark:hover:bg-neutral-950 transition-colors cursor-pointer"
+              >
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2 text-xs sm:text-sm font-normal text-black dark:text-white">
+                    <span>default {SHORT_DOMAIN} social &amp; label links</span>
+                    <span className="text-[11px] font-mono tabular-nums text-neutral-600 dark:text-neutral-400">
+                      {DEFAULT_BRAND_SHORT_LINKS.length}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-neutral-600 dark:text-neutral-400">
+                    built-in shortcuts redirecting to drunkponies.com defaults unless customized above.
+                  </p>
+                </div>
+                {showDefaultLinks ? (
+                  <ChevronUp className="w-4 h-4 shrink-0 text-black dark:text-white" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 shrink-0 text-black dark:text-white" aria-hidden="true" />
+                )}
+              </button>
+
+              {showDefaultLinks && (
+                <ul className="border-t border-black/15 dark:border-white/25 divide-y divide-black/15 dark:divide-white/25 sm:grid sm:grid-cols-2 sm:divide-y-0">
+                  {DEFAULT_BRAND_SHORT_LINKS.map((item, idx) => {
+                    const isOverridden = links.some(
+                      (saved) => saved.code.toLowerCase() === item.code.toLowerCase(),
+                    );
+                    return (
+                      <li
+                        key={item.code}
+                        className={`p-3.5 sm:p-4 flex items-center justify-between gap-3 border-black/15 dark:border-white/25 ${
+                          idx % 2 === 0 ? 'sm:border-r' : ''
+                        } ${idx < DEFAULT_BRAND_SHORT_LINKS.length - 1 ? 'sm:border-b' : ''}`}
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <a
+                              href={`https://${SHORT_DOMAIN}/${encodeURIComponent(item.code)}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 text-xs normal-case underline underline-offset-4 text-black dark:text-white hover:opacity-60 transition-opacity break-all"
+                            >
+                              <span>
+                                {SHORT_DOMAIN}/{item.code}
+                              </span>
+                              <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
+                            </a>
+                            {isOverridden && (
+                              <span className="border border-black/30 dark:border-white/35 px-1.5 py-0.5 text-[10px] text-neutral-700 dark:text-neutral-300">
+                                custom
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] normal-case text-neutral-500 dark:text-neutral-400 break-all">
+                            → {item.destination}
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          className={buttonClass}
+                          onClick={() => copyLink(item.code, 'short')}
+                          aria-label={`copy ${SHORT_DOMAIN}/${item.code}`}
+                        >
+                          {copied === `short:${item.code}` ? (
+                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                          )}
+                          <span>{copied === `short:${item.code}` ? 'copied' : 'copy'}</span>
+                        </button>
                       </li>
                     );
                   })}

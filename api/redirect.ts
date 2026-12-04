@@ -37,6 +37,28 @@ const FULL_SELECT =
 const CRAWLER_UA_PATTERN =
   /(bot|crawl|spider|slurp|facebookexternalhit|twitterbot|slackbot|discordbot|whatsapp|telegrambot|linkedinbot|applebot|embedly|pinterest|vkshare|skypeuripreview|iframely|imessage)/i;
 
+const DEFAULT_SHORT_REDIRECTS: Record<string, string> = {
+  twitter: 'https://drunkponies.com/twitter',
+  x: 'https://drunkponies.com/x',
+  instagram: 'https://drunkponies.com/instagram',
+  ig: 'https://drunkponies.com/ig',
+  insta: 'https://drunkponies.com/insta',
+  youtube: 'https://drunkponies.com/youtube',
+  yt: 'https://drunkponies.com/yt',
+  soundcloud: 'https://drunkponies.com/soundcloud',
+  sc: 'https://drunkponies.com/sc',
+  bandcamp: 'https://drunkponies.com/bandcamp',
+  bc: 'https://drunkponies.com/bc',
+  news: 'https://drunkponies.com/news',
+  newsletter: 'https://drunkponies.com/newsletter',
+  store: 'https://drunkponies.com/store',
+  shop: 'https://drunkponies.com/shop',
+  merch: 'https://drunkponies.com/merch',
+  email: 'https://drunkponies.com/email',
+  contact: 'https://drunkponies.com/contact',
+  mail: 'https://drunkponies.com/mail',
+};
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -386,7 +408,10 @@ export default async function handler(request: VercelRequest, response: VercelRe
   }
 
   const code = String(request.query.code ?? '');
-  if (!/^[a-zA-Z0-9_-]{3,40}$/.test(code)) {
+  const defaultRedirectUrl = DEFAULT_SHORT_REDIRECTS[code.toLowerCase()];
+  const isValidDbCode = /^[a-zA-Z0-9_-]{3,40}$/.test(code);
+
+  if (!isValidDbCode && !defaultRedirectUrl) {
     return sendStatusPage(request, response, {
       status: 404,
       badge: '404',
@@ -396,11 +421,20 @@ export default async function handler(request: VercelRequest, response: VercelRe
     });
   }
 
+  if (!isValidDbCode && defaultRedirectUrl) {
+    response.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600');
+    return response.redirect(302, defaultRedirectUrl);
+  }
+
   const supabaseUrl = process.env.SUPABASE_URL;
   const secretKey = process.env.SUPABASE_SECRET_KEY;
   const legacyServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const apiKey = secretKey || legacyServiceRoleKey;
   if (!supabaseUrl || !apiKey) {
+    if (defaultRedirectUrl) {
+      response.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
+      return response.redirect(302, defaultRedirectUrl);
+    }
     return sendStatusPage(request, response, {
       status: 503,
       badge: '503',
@@ -429,6 +463,10 @@ export default async function handler(request: VercelRequest, response: VercelRe
       result = await fetch(buildQuery('destination'), { headers });
     }
     if (!result.ok) {
+      if (defaultRedirectUrl) {
+        response.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
+        return response.redirect(302, defaultRedirectUrl);
+      }
       return sendStatusPage(request, response, {
         status: 502,
         badge: '502',
@@ -441,6 +479,10 @@ export default async function handler(request: VercelRequest, response: VercelRe
     const rows = (await result.json()) as ShortLinkRow[];
     const link = rows[0];
     if (!link?.destination) {
+      if (defaultRedirectUrl) {
+        response.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
+        return response.redirect(302, defaultRedirectUrl);
+      }
       return sendStatusPage(request, response, {
         status: 404,
         badge: '404',
@@ -581,6 +623,10 @@ export default async function handler(request: VercelRequest, response: VercelRe
 
     return response.redirect(statusCode, finalUrl);
   } catch {
+    if (defaultRedirectUrl) {
+      response.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
+      return response.redirect(302, defaultRedirectUrl);
+    }
     return sendStatusPage(request, response, {
       status: 502,
       badge: '502',
