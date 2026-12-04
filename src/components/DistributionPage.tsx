@@ -23,6 +23,7 @@ import { Footer } from './Footer';
 import { EmailModal } from './EmailModal';
 import { NewsletterModal } from './NewsletterModal';
 import { PageMeta } from './PageMeta';
+import { Breadcrumb } from './Breadcrumb';
 import { SPINNING_LOGO_URL, scheduleIdlePreload } from '../lib/imageAssets';
 
 const DISTRIBUTION_POINTS = [
@@ -268,8 +269,10 @@ export const DistributionPage: React.FC = () => {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 py-10 sm:py-16 flex flex-col space-y-10 text-left"
+        className="relative z-10 flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 pt-6 sm:pt-10 pb-10 sm:pb-16 flex flex-col space-y-10 text-left"
       >
+        <Breadcrumb />
+
         {/* Header Title & Intro */}
         <header className="border-b border-black dark:border-white pb-6 space-y-4">
           <span className="block text-xs text-neutral-600 dark:text-neutral-400 tracking-wide">

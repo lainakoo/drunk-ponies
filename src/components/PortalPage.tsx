@@ -6,6 +6,7 @@ import { Footer } from './Footer';
 import { EmailModal } from './EmailModal';
 import { NewsletterModal } from './NewsletterModal';
 import { PageMeta } from './PageMeta';
+import { Breadcrumb } from './Breadcrumb';
 import { SPINNING_LOGO_URL, scheduleIdlePreload } from '../lib/imageAssets';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
@@ -165,11 +166,15 @@ export const PortalPage: React.FC = () => {
         </svg>
       </div>
 
+      <div className="relative z-10 w-full max-w-3xl mx-auto px-5 sm:px-8 pt-6">
+        <Breadcrumb />
+      </div>
+
       <motion.main
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 py-10 sm:py-16 flex flex-col justify-center space-y-8"
+        className="relative z-10 flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 py-8 sm:py-12 flex flex-col justify-center space-y-8"
       >
         {/* Header Title */}
         <div className="border-b border-black dark:border-white pb-4 space-y-2 text-left">

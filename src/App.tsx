@@ -8,6 +8,7 @@ import { PortalPage } from './components/PortalPage';
 import { DistributionPage } from './components/DistributionPage';
 import { ShortLinksPage } from './components/ShortLinksPage';
 import { PageMeta } from './components/PageMeta';
+import { Breadcrumb } from './components/Breadcrumb';
 import {
   SPINNING_LOGO_DIMENSIONS,
   SPINNING_LOGO_FALLBACK_URL,
@@ -145,6 +146,9 @@ function SubmissionsEmbed() {
         ]}
       />
       <Header currentPath="/apply" onNewsletterClick={() => setIsNewsletterModalOpen(true)} />
+      <div className="w-full max-w-3xl mx-auto px-5 sm:px-8 pt-6 pb-2">
+        <Breadcrumb />
+      </div>
       <main className="flex-1 w-full flex flex-col items-center justify-start min-h-[calc(100vh-180px)] py-2 sm:py-4 relative">
         {/* Subtle Skeleton Screen Animation */}
         {!isIframeLoaded && (
@@ -271,11 +275,15 @@ function AboutPage() {
         </svg>
       </div>
 
+      <div className="relative z-10 w-full max-w-2xl mx-auto px-5 sm:px-8 pt-6">
+        <Breadcrumb />
+      </div>
+
       <motion.main
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 flex-1 w-full max-w-2xl mx-auto px-5 sm:px-8 py-10 sm:py-16 flex flex-col items-center justify-center text-center"
+        className="relative z-10 flex-1 w-full max-w-2xl mx-auto px-5 sm:px-8 py-8 sm:py-12 flex flex-col items-center justify-center text-center"
       >
         {/* Animated Brand Logo without circular border/mask */}
         <motion.div
@@ -460,8 +468,10 @@ function TermsPage() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 py-10 sm:py-16 flex flex-col space-y-8"
+        className="relative z-10 flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 pt-6 sm:pt-10 pb-10 sm:pb-16 flex flex-col space-y-8"
       >
+        <Breadcrumb />
+
         {/* Header Title */}
         <div className="border-b border-black dark:border-white pb-4 space-y-2">
           <div className="inline-block border border-black dark:border-white text-black dark:text-white px-2 py-0.5 text-[11px] font-normal tracking-wide">
