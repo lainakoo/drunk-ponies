@@ -8,13 +8,13 @@ In the Supabase project SQL editor, run [`supabase/schema.sql`](supabase/schema.
 
 Row Level Security is enabled. Signed-in users can manage only their own links. The redirect function uses the server-only service role key to resolve codes; do not put that key in a `VITE_` variable or client code.
 
-## 2. Restrict signups to business email domains
+## 2. Invite-only access
 
-The `/links` page offers sign-in and sign-up. Signups are limited to `@yamicroft.com`, `@lainako.com`, `@drunkponies.com`, and `@dponi.es` by the server-side [`api/signup.ts`](api/signup.ts) route. It sends an invitation email and leaves direct Supabase signups disabled. Users follow the invitation link to set their password.
+Supabase Auth's **Allow new users to sign up** setting is disabled, so people cannot create accounts themselves. The `/links` page offers sign-in and password reset only; it directs access requests to `support@drunkponies.com`.
 
-Supabase's **Before User Created** hook can also enforce a domain allowlist, but the project dashboard reports that hook requires a Team or Enterprise plan. The server-side invite route keeps the current plan and checks the same domain allowlist before it can create an account.
+To grant access, an administrator sends an invitation from Supabase Dashboard → Authentication → Users → Add user → Send invitation. Invitations can be sent to any email address. The recipient follows the invite link and sets a password. The public site does not send invitations or impose an email-domain allowlist.
 
-For a larger rollout, configure custom SMTP in Supabase. Its default email service is best-effort and limited to two emails per hour.
+Auth invitations and password resets use the configured Resend SMTP sender.
 
 ## 3. Configure Vercel environment variables
 

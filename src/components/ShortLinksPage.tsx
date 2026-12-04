@@ -5,8 +5,6 @@ import { supabase, type ShortLink } from '../lib/supabase';
 
 const inputClass = 'w-full border border-black/25 dark:border-white/25 bg-transparent px-3 py-2.5 text-sm outline-none focus:border-black dark:focus:border-white';
 const buttonClass = 'inline-flex items-center justify-center gap-2 border border-black dark:border-white px-4 py-2.5 text-xs uppercase tracking-wider transition-colors hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black disabled:cursor-not-allowed disabled:opacity-40';
-const SIGNUP_EMAIL_DOMAINS = ['yamicroft.com', 'lainako.com', 'drunkponies.com', 'dponi.es'];
-
 function formatError(error: unknown) {
   return error instanceof Error ? error.message : 'something went wrong. please try again.';
 }
@@ -32,7 +30,6 @@ export function ShortLinksPage() {
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [passwordFlow, setPasswordFlow] = useState<'invite' | 'recovery' | null>(authLinkType);
-  const [isSigningUp, setIsSigningUp] = useState(false);
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [destination, setDestination] = useState('');
   const [customCode, setCustomCode] = useState('');
@@ -84,37 +81,6 @@ export function ShortLinksPage() {
     const { data, error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (signInError) setError(signInError.message);
     else setSession(data.session);
-    setBusy(false);
-  }
-
-  async function signUp(event: FormEvent) {
-    event.preventDefault();
-    if (!supabase) return;
-    setBusy(true); setError(''); setNotice('');
-    const normalizedEmail = email.trim().toLowerCase();
-    const domain = normalizedEmail.split('@').pop();
-    if (!domain || !SIGNUP_EMAIL_DOMAINS.includes(domain)) {
-      setError(`sign-up is limited to ${SIGNUP_EMAIL_DOMAINS.map((item) => `@${item}`).join(', ')}`);
-      setBusy(false);
-      return;
-    }
-    try {
-      const response = await fetch('/api/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: normalizedEmail }),
-      });
-      const result = await response.json() as { error?: string; message?: string };
-      if (!response.ok) setError(result.error || 'could not send the sign-up invitation');
-      else {
-        setEmail(normalizedEmail);
-        setPassword('');
-        setIsSigningUp(false);
-        setNotice(result.message || 'check your email for an invitation');
-      }
-    } catch {
-      setError('could not send the sign-up invitation. please try again');
-    }
     setBusy(false);
   }
 
@@ -220,17 +186,20 @@ export function ShortLinksPage() {
           </form>
         ) : !session ? (
           <div className="mt-8 max-w-md">
-            <p className="mb-5 text-sm leading-6 opacity-70">{isResettingPassword ? 'Enter your account email and we’ll send a password reset link.' : isSigningUp ? 'Create an account with an approved company email address.' : 'Sign in to create and manage short links.'}</p>
-            <form onSubmit={isResettingPassword ? sendPasswordReset : isSigningUp ? signUp : signIn} className="space-y-5">
+            <p className="mb-5 text-sm leading-6 opacity-70">{isResettingPassword ? 'Enter your account email and we’ll send a password reset link.' : 'Sign in to create and manage short links.'}</p>
+            <form onSubmit={isResettingPassword ? sendPasswordReset : signIn} className="space-y-5">
               <label className="block space-y-2 text-xs uppercase tracking-wider">email<input className={inputClass} type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-              {!isSigningUp && !isResettingPassword && <label className="block space-y-2 text-xs uppercase tracking-wider">password<input className={inputClass} type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>}
-              <button className={buttonClass} disabled={busy}>{busy ? (isResettingPassword ? 'sending link…' : isSigningUp ? 'creating account…' : 'signing in…') : (isResettingPassword ? 'send reset link' : isSigningUp ? 'create account' : 'sign in')}</button>
+              {!isResettingPassword && <label className="block space-y-2 text-xs uppercase tracking-wider">password<input className={inputClass} type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>}
+              <button className={buttonClass} disabled={busy}>{busy ? (isResettingPassword ? 'sending link…' : 'signing in…') : (isResettingPassword ? 'send reset link' : 'sign in')}</button>
             </form>
-            {!isResettingPassword && !isSigningUp && <button type="button" className="mt-5 block text-xs underline underline-offset-4 opacity-70 hover:opacity-100" onClick={() => { setIsResettingPassword(true); setError(''); setNotice(''); }}>forgot password?</button>}
-            <button type="button" className="mt-5 text-xs underline underline-offset-4 opacity-70 hover:opacity-100" onClick={() => { if (isResettingPassword) setIsResettingPassword(false); else setIsSigningUp((current) => !current); setError(''); setNotice(''); }}>
-              {isResettingPassword ? 'back to sign in' : isSigningUp ? 'already have an account? sign in' : 'need an account? sign up'}
-            </button>
-            {isSigningUp && <p className="mt-4 text-xs leading-5 opacity-50">Allowed email domains: {SIGNUP_EMAIL_DOMAINS.map((domain) => `@${domain}`).join(', ')}.</p>}
+            {isResettingPassword ? (
+              <button type="button" className="mt-5 block text-xs underline underline-offset-4 opacity-70 hover:opacity-100" onClick={() => { setIsResettingPassword(false); setError(''); setNotice(''); }}>back to sign in</button>
+            ) : (
+              <>
+                <button type="button" className="mt-5 block text-xs underline underline-offset-4 opacity-70 hover:opacity-100" onClick={() => { setIsResettingPassword(true); setError(''); setNotice(''); }}>forgot password?</button>
+                <p className="mt-5 text-xs leading-5 opacity-60">Accounts are invite-only. To request access, email <a className="underline underline-offset-4 hover:opacity-100" href="mailto:support@drunkponies.com?subject=Short%20links%20dashboard%20access">support@drunkponies.com</a>.</p>
+              </>
+            )}
           </div>
         ) : (
           <>
