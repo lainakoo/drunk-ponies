@@ -7,6 +7,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Clock,
   Copy,
   Globe,
   Link2,
@@ -113,6 +114,19 @@ function localInputToIso(localValue: string): string | null {
   if (!trimmed) return null;
   const parsed = new Date(trimmed);
   return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+}
+
+function formatExpirationDate(iso?: string | null): string | null {
+  if (!iso) return null;
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 }
 
 function linkToDraft(link: ShortLink): LinkDraft {
@@ -1608,6 +1622,7 @@ export function ShortLinksPage() {
                     );
                     const effectiveTitle =
                       link.meta_title?.trim() || link.fallback_meta_title?.trim() || '';
+                    const formattedExpiry = formatExpirationDate(link.expires_at);
                     const isExpired =
                       Boolean(link.expires_at) && Date.parse(link.expires_at!) <= Date.now();
                     const isPaused = link.is_active === false;
@@ -1679,6 +1694,21 @@ export function ShortLinksPage() {
                             <p className="truncate text-xs normal-case text-neutral-600 dark:text-neutral-400">
                               {hasVariables ? resolvedUrl : link.destination}
                             </p>
+
+                            {formattedExpiry && (
+                              <p
+                                className={`inline-flex items-center gap-1.5 text-[11px] ${
+                                  isExpired
+                                    ? 'text-red-700 dark:text-red-300'
+                                    : 'text-neutral-600 dark:text-neutral-400'
+                                }`}
+                              >
+                                <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                <span>
+                                  {isExpired ? 'expired' : 'expires at'} {formattedExpiry}
+                                </span>
+                              </p>
+                            )}
 
                             {(effectiveTitle || link.notes?.trim() || (link.tags && link.tags.length > 0)) && (
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] text-neutral-600 dark:text-neutral-400">

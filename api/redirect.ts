@@ -56,6 +56,330 @@ function validateHttpUrl(raw: string | null | undefined): URL | null {
   }
 }
 
+function getHeaderString(
+  headers: Record<string, string | string[] | undefined> | undefined,
+  name: string,
+): string {
+  const raw = headers?.[name];
+  if (Array.isArray(raw)) return raw.join(' ');
+  return typeof raw === 'string' ? raw : '';
+}
+
+function formatUtcTimestamp(iso: string): string | null {
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'UTC',
+    timeZoneName: 'short',
+  });
+}
+
+function sendStatusPage(
+  request: VercelRequest,
+  response: VercelResponse,
+  options: {
+    status: number;
+    badge: string;
+    title: string;
+    subtitle: string;
+    metaTitle: string;
+  },
+) {
+  const hostHeader = getHeaderString(request.headers, 'x-forwarded-host') || getHeaderString(request.headers, 'host');
+  const isShortDomain = hostHeader.toLowerCase().includes('dponi.es');
+  const homeHref = isShortDomain ? 'https://drunkponies.com/' : '/';
+  const fallbackLogoHref = isShortDomain
+    ? 'https://drunkponies.com/assets/images/drunk%20ponies%20spinning.gif'
+    : '/assets/images/drunk%20ponies%20spinning.gif';
+  const faviconHref = isShortDomain
+    ? 'https://drunkponies.com/favicons/favicon.ico'
+    : '/favicons/favicon.ico';
+
+  response.setHeader('Content-Type', 'text/html; charset=utf-8');
+  response.setHeader('Cache-Control', 'no-store');
+  response.setHeader('X-Robots-Tag', 'noindex, nofollow');
+
+  if (request.method === 'HEAD') {
+    return response.status(options.status).send('');
+  }
+
+  const safeBadge = escapeHtml(options.badge);
+  const safeTitle = escapeHtml(options.title);
+  const safeSubtitle = escapeHtml(options.subtitle);
+  const safeMetaTitle = escapeHtml(options.metaTitle);
+
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeMetaTitle}</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/x-icon" href="${faviconHref}" />
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('drunkponies-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (stored === 'dark' || (!stored && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #000000;
+      --muted: #525252;
+      --border-soft: rgba(0, 0, 0, 0.2);
+      --grain-opacity: 0.14;
+      --grain-blend: multiply;
+    }
+    html.dark {
+      --bg: #000000;
+      --fg: #ffffff;
+      --muted: #a3a3a3;
+      --border-soft: rgba(255, 255, 255, 0.28);
+      --grain-opacity: 0.07;
+      --grain-blend: screen;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: Arial, sans-serif;
+      text-transform: lowercase;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+    ::selection {
+      background: var(--fg);
+      color: var(--bg);
+    }
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: var(--grain-opacity);
+      mix-blend-mode: var(--grain-blend);
+    }
+    .theme-btn {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 40;
+      border: 1px solid var(--fg);
+      background: var(--bg);
+      color: var(--fg);
+      padding: 0.35rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+      text-transform: lowercase;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 0 var(--fg);
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .theme-btn:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
+    .theme-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: none;
+    }
+    main {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 36rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.75rem;
+    }
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--fg);
+      background: var(--bg);
+      color: var(--fg);
+      padding: 0.55rem 1.1rem;
+      font-size: 0.8125rem;
+      text-decoration: none;
+      box-shadow: 2.5px 2.5px 0 0 var(--fg);
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .home-btn:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
+    .home-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: none;
+    }
+    .logo-wrap {
+      width: 48vw;
+      height: 48vw;
+      max-width: 220px;
+      max-height: 220px;
+      border-radius: 9999px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .status-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .badge {
+      display: inline-block;
+      border: 1px solid var(--fg);
+      background: var(--fg);
+      color: var(--bg);
+      padding: 0.15rem 0.55rem;
+      font-size: 0.6875rem;
+      letter-spacing: 0.04em;
+    }
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    @media (min-width: 640px) {
+      h1 {
+        font-size: 2.25rem;
+      }
+    }
+    .subtitle {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 28rem;
+    }
+    .meta-footer {
+      margin-top: 0.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-soft);
+      width: 100%;
+      max-width: 22rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .meta-footer a {
+      color: var(--fg);
+      text-underline-offset: 4px;
+    }
+    .meta-footer a:hover {
+      opacity: 0.55;
+    }
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true">
+    <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <filter id="noiseFilterRedirect">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#noiseFilterRedirect)" />
+    </svg>
+  </div>
+
+  <button type="button" id="theme-toggle" class="theme-btn" aria-label="toggle theme">dark</button>
+
+  <main>
+    <a href="${homeHref}" class="home-btn">&larr; back to home</a>
+
+    <div class="logo-wrap">
+      <img
+        id="dp-spinning-logo"
+        src="https://cdn.drunkponies.com/spinning.gif"
+        data-fallback="${fallbackLogoHref}"
+        alt="drunk ponies"
+        width="220"
+        height="220"
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+
+    <div class="status-block">
+      <span class="badge">${safeBadge}</span>
+      <h1>${safeTitle}</h1>
+      <p class="subtitle">${safeSubtitle}</p>
+    </div>
+
+    <div class="meta-footer">
+      need help? <a href="mailto:contact@drunkponies.com">contact@drunkponies.com</a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      function syncLabel() {
+        if (!btn) return;
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.textContent = isDark ? 'light' : 'dark';
+      }
+      syncLabel();
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var isDark = document.documentElement.classList.toggle('dark');
+          try { localStorage.setItem('drunkponies-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+          syncLabel();
+        });
+      }
+      var img = document.getElementById('dp-spinning-logo');
+      if (img) {
+        img.addEventListener('error', function () {
+          var fb = img.getAttribute('data-fallback');
+          if (fb && img.src !== fb) img.src = fb;
+        }, { once: true });
+      }
+    })();
+  </script>
+</body>
+</html>`;
+
+  return response.status(options.status).send(html);
+}
+
 export default async function handler(request: VercelRequest, response: VercelResponse) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return response.status(405).send('method not allowed');
@@ -63,7 +387,13 @@ export default async function handler(request: VercelRequest, response: VercelRe
 
   const code = String(request.query.code ?? '');
   if (!/^[a-zA-Z0-9_-]{3,40}$/.test(code)) {
-    return response.status(404).send('short link not found');
+    return sendStatusPage(request, response, {
+      status: 404,
+      badge: '404',
+      title: 'short link not found',
+      subtitle: 'this short link does not exist or may have been removed.',
+      metaTitle: 'short link not found | drunk ponies',
+    });
   }
 
   const supabaseUrl = process.env.SUPABASE_URL;
@@ -71,7 +401,13 @@ export default async function handler(request: VercelRequest, response: VercelRe
   const legacyServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const apiKey = secretKey || legacyServiceRoleKey;
   if (!supabaseUrl || !apiKey) {
-    return response.status(503).send('short links are not configured');
+    return sendStatusPage(request, response, {
+      status: 503,
+      badge: '503',
+      title: 'short links unavailable',
+      subtitle: 'short links are not configured on this environment yet.',
+      metaTitle: 'short links unavailable | drunk ponies',
+    });
   }
 
   try {
@@ -92,28 +428,63 @@ export default async function handler(request: VercelRequest, response: VercelRe
     if (result.status === 400) {
       result = await fetch(buildQuery('destination'), { headers });
     }
-    if (!result.ok) return response.status(502).send('could not look up short link');
+    if (!result.ok) {
+      return sendStatusPage(request, response, {
+        status: 502,
+        badge: '502',
+        title: 'could not look up short link',
+        subtitle: 'something went wrong while looking up this link. please try again shortly.',
+        metaTitle: 'link lookup error | drunk ponies',
+      });
+    }
 
     const rows = (await result.json()) as ShortLinkRow[];
     const link = rows[0];
-    if (!link?.destination) return response.status(404).send('short link not found');
+    if (!link?.destination) {
+      return sendStatusPage(request, response, {
+        status: 404,
+        badge: '404',
+        title: 'short link not found',
+        subtitle: 'this short link does not exist or may have been removed.',
+        metaTitle: 'short link not found | drunk ponies',
+      });
+    }
 
     if (link.is_active === false) {
-      response.setHeader('Cache-Control', 'no-store');
-      return response.status(404).send('short link is paused');
+      return sendStatusPage(request, response, {
+        status: 404,
+        badge: 'paused',
+        title: 'short link is paused',
+        subtitle: 'this short link has been temporarily paused and is currently unavailable.',
+        metaTitle: 'short link paused | drunk ponies',
+      });
     }
 
     if (link.expires_at) {
       const expiresAtMs = Date.parse(link.expires_at);
       if (!Number.isNaN(expiresAtMs) && expiresAtMs <= Date.now()) {
-        response.setHeader('Cache-Control', 'no-store');
-        return response.status(410).send('short link has expired');
+        const formattedExpiry = formatUtcTimestamp(link.expires_at);
+        return sendStatusPage(request, response, {
+          status: 410,
+          badge: '410 · expired',
+          title: 'link has expired',
+          subtitle: formattedExpiry
+            ? `this short link expired on ${formattedExpiry} and is no longer active.`
+            : 'this short link has expired and is no longer active.',
+          metaTitle: 'link expired | drunk ponies',
+        });
       }
     }
 
     const safeUrl = validateHttpUrl(link.destination);
     if (!safeUrl) {
-      return response.status(404).send('short link not found');
+      return sendStatusPage(request, response, {
+        status: 404,
+        badge: '404',
+        title: 'short link not found',
+        subtitle: 'this short link does not exist or may have been removed.',
+        metaTitle: 'short link not found | drunk ponies',
+      });
     }
 
     const utmFields: Array<[string, string | null | undefined]> = [
@@ -163,8 +534,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
       validateHttpUrl(link.meta_image) ?? validateHttpUrl(link.fallback_meta_image);
     const hasCustomMeta = Boolean(metaTitle || metaDescription || metaImageUrl);
 
-    const rawUserAgent = request.headers?.['user-agent'];
-    const userAgent = Array.isArray(rawUserAgent) ? rawUserAgent.join(' ') : String(rawUserAgent ?? '');
+    const userAgent = getHeaderString(request.headers, 'user-agent');
 
     if (hasCustomMeta) {
       response.setHeader('Vary', 'User-Agent');
@@ -211,6 +581,12 @@ export default async function handler(request: VercelRequest, response: VercelRe
 
     return response.redirect(statusCode, finalUrl);
   } catch {
-    return response.status(502).send('could not look up short link');
+    return sendStatusPage(request, response, {
+      status: 502,
+      badge: '502',
+      title: 'could not look up short link',
+      subtitle: 'something went wrong while looking up this link. please try again shortly.',
+      metaTitle: 'link lookup error | drunk ponies',
+    });
   }
 }
