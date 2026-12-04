@@ -1633,7 +1633,7 @@ export function ShortLinksPage() {
                       <li key={link.code} className="p-4 sm:p-5 space-y-4">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                           <div className="min-w-0 space-y-1.5">
-                            <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex flex-col items-start gap-1">
                               <a
                                 href={`https://${SHORT_DOMAIN}/${encodeURIComponent(link.code)}`}
                                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm normal-case underline underline-offset-4 text-black dark:text-white hover:opacity-60 transition-opacity break-all"
@@ -1658,36 +1658,45 @@ export function ShortLinksPage() {
                                 <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
                               </a>
 
-                              {isPaused && (
-                                <span className="border border-black dark:border-white bg-black dark:bg-white text-white dark:text-black px-1.5 py-0.5 text-[10px]">
-                                  paused
-                                </span>
-                              )}
-                              {isExpired && (
-                                <span className="border border-red-600 dark:border-red-400 text-red-700 dark:text-red-300 px-1.5 py-0.5 text-[10px]">
-                                  expired
-                                </span>
-                              )}
-                              {link.redirect_type && link.redirect_type !== 302 && (
-                                <span className="border border-black/40 dark:border-white/40 px-1.5 py-0.5 text-[10px] font-mono">
-                                  {link.redirect_type}
-                                </span>
-                              )}
-                              {hasCustomMeta ? (
-                                <span className="border border-black/40 dark:border-white/40 px-1.5 py-0.5 text-[10px]">
-                                  meta
-                                </span>
-                              ) : (
-                                hasFallbackMeta && (
-                                  <span className="border border-black/25 dark:border-white/30 px-1.5 py-0.5 text-[10px] text-neutral-600 dark:text-neutral-400">
-                                    auto meta
-                                  </span>
-                                )
-                              )}
-                              {varCount > 0 && (
-                                <span className="border border-black/40 dark:border-white/40 px-1.5 py-0.5 text-[10px]">
-                                  +{varCount} {varCount === 1 ? 'var' : 'vars'}
-                                </span>
+                              {(isPaused ||
+                                isExpired ||
+                                (link.redirect_type && link.redirect_type !== 302) ||
+                                hasCustomMeta ||
+                                hasFallbackMeta ||
+                                varCount > 0) && (
+                                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                  {isPaused && (
+                                    <span className="border border-black dark:border-white bg-black dark:bg-white text-white dark:text-black px-1.5 py-0.5 text-[10px]">
+                                      paused
+                                    </span>
+                                  )}
+                                  {isExpired && (
+                                    <span className="border border-red-600 dark:border-red-400 text-red-700 dark:text-red-300 px-1.5 py-0.5 text-[10px]">
+                                      expired
+                                    </span>
+                                  )}
+                                  {link.redirect_type && link.redirect_type !== 302 && (
+                                    <span className="border border-black/40 dark:border-white/40 px-1.5 py-0.5 text-[10px] font-mono">
+                                      {link.redirect_type}
+                                    </span>
+                                  )}
+                                  {hasCustomMeta ? (
+                                    <span className="border border-black/40 dark:border-white/40 px-1.5 py-0.5 text-[10px]">
+                                      meta
+                                    </span>
+                                  ) : (
+                                    hasFallbackMeta && (
+                                      <span className="border border-black/25 dark:border-white/30 px-1.5 py-0.5 text-[10px] text-neutral-600 dark:text-neutral-400">
+                                        auto meta
+                                      </span>
+                                    )
+                                  )}
+                                  {varCount > 0 && (
+                                    <span className="border border-black/40 dark:border-white/40 px-1.5 py-0.5 text-[10px]">
+                                      +{varCount} {varCount === 1 ? 'var' : 'vars'}
+                                    </span>
+                                  )}
+                                </div>
                               )}
                             </div>
 
