@@ -22,10 +22,7 @@
     { "source": "/newsletter", "has": [{ "type": "host", "value": "^(www\\.)?drunkponies\\.com$" }], "destination": "https://news.drunkponies.com/", "permanent": true },
     { "source": "/store", "has": [{ "type": "host", "value": "^(www\\.)?drunkponies\\.com$" }], "destination": "https://shop.drunkponies.com", "permanent": true },
     { "source": "/shop", "has": [{ "type": "host", "value": "^(www\\.)?drunkponies\\.com$" }], "destination": "https://shop.drunkponies.com", "permanent": true },
-    { "source": "/merch", "has": [{ "type": "host", "value": "^(www\\.)?drunkponies\\.com$" }], "destination": "https://shop.drunkponies.com", "permanent": true },
-    { "source": "/email", "has": [{ "type": "host", "value": "^(www\\.)?drunkponies\\.com$" }], "destination": "mailto:contact@drunkponies.com", "permanent": true },
-    { "source": "/contact", "has": [{ "type": "host", "value": "^(www\\.)?drunkponies\\.com$" }], "destination": "mailto:contact@drunkponies.com", "permanent": true },
-    { "source": "/mail", "has": [{ "type": "host", "value": "^(www\\.)?drunkponies\\.com$" }], "destination": "mailto:contact@drunkponies.com", "permanent": true }
+    { "source": "/merch", "has": [{ "type": "host", "value": "^(www\\.)?drunkponies\\.com$" }], "destination": "https://shop.drunkponies.com", "permanent": true }
   ],
   "rewrites": [
     {

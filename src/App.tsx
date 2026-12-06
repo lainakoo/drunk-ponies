@@ -7,6 +7,7 @@ import { Footer } from './components/Footer';
 import { PortalPage } from './components/PortalPage';
 import { DistributionPage } from './components/DistributionPage';
 import { ShortLinksPage } from './components/ShortLinksPage';
+import { EmailPage } from './components/EmailPage';
 import { PageMeta } from './components/PageMeta';
 import { Breadcrumb } from './components/Breadcrumb';
 import {
@@ -38,10 +39,6 @@ const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
   '/store': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
   '/shop': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
   '/merch': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
-
-  '/email': { url: 'mailto:contact@drunkponies.com', name: 'Email' },
-  '/contact': { url: 'mailto:contact@drunkponies.com', name: 'Email' },
-  '/mail': { url: 'mailto:contact@drunkponies.com', name: 'Email' },
 };
 
 const APPLY_PATHS = ['/apply', '/join', '/application', '/form', '/submissions', '/submit'];
@@ -51,6 +48,7 @@ const TERMS_PATHS = ['/terms', '/terms-of-service', '/tos'];
 const NEWSLETTER_PATHS = ['/newsletter', '/news'];
 const PORTAL_PATHS = ['/portal', '/portals', '/login', '/logins', '/staff', '/artists'];
 const DISTRIBUTION_PATHS = ['/distribution', '/distro', '/music-distribution'];
+const EMAIL_PATHS = ['/email', '/contact', '/mail'];
 
 function SubmissionSkeleton() {
   return (
@@ -779,6 +777,10 @@ export default function App() {
     return <ShortLinksPage />;
   }
 
+  if (rawPath && EMAIL_PATHS.includes(rawPath)) {
+    return <EmailPage />;
+  }
+
   useEffect(() => {
     if (
       rawPath &&
@@ -790,7 +792,8 @@ export default function App() {
       !TERMS_PATHS.includes(rawPath) &&
       !NEWSLETTER_PATHS.includes(rawPath) &&
       !PORTAL_PATHS.includes(rawPath) &&
-      !DISTRIBUTION_PATHS.includes(rawPath)
+      !DISTRIBUTION_PATHS.includes(rawPath) &&
+      !EMAIL_PATHS.includes(rawPath)
     ) {
       setIs404(true);
     }
