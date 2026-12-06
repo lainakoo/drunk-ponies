@@ -35,7 +35,7 @@ const FULL_SELECT =
   'destination,meta_title,meta_description,meta_image,fallback_meta_title,fallback_meta_description,fallback_meta_image,utm_source,utm_medium,utm_campaign,utm_term,utm_content,custom_params,forward_params,redirect_type,is_active,expires_at';
 
 const CRAWLER_UA_PATTERN =
-  /(bot|crawl|spider|slurp|facebookexternalhit|twitterbot|slackbot|discordbot|whatsapp|telegrambot|linkedinbot|applebot|embedly|pinterest|vkshare|skypeuripreview|iframely|imessage)/i;
+  /(bot|crawl|spider|slurp|facebookexternalhit|meta-externalagent|twitterbot|slackbot|discordbot|discordapp\.com|whatsapp|telegrambot|linkedinbot|applebot|embedly|pinterest|vkshare|skypeuripreview|iframely|imessage|mastodon|bluesky|bsky)/i;
 
 const DEFAULT_SHORT_REDIRECTS: Record<string, string> = {
   twitter: 'https://drunkponies.com/twitter',
@@ -85,6 +85,23 @@ function getHeaderString(
   const raw = headers?.[name];
   if (Array.isArray(raw)) return raw.join(' ');
   return typeof raw === 'string' ? raw : '';
+}
+
+function buildRequestedShortUrl(request: VercelRequest, code: string): string {
+  const protoHeader = getHeaderString(request.headers, 'x-forwarded-proto').split(',')[0].trim();
+  const protocol = protoHeader === 'http' ? 'http' : 'https';
+  const rawHost = (
+    getHeaderString(request.headers, 'x-forwarded-host') ||
+    getHeaderString(request.headers, 'host')
+  )
+    .split(',')[0]
+    .trim();
+  const host = rawHost || 'dponi.es';
+  const isShortDomain = host.toLowerCase().includes('dponi.es');
+  const encodedCode = encodeURIComponent(code);
+  return isShortDomain
+    ? `${protocol}://${host}/${encodedCode}`
+    : `${protocol}://${host}/s/${encodedCode}`;
 }
 
 function formatUtcTimestamp(iso: string): string | null {
@@ -594,36 +611,45 @@ export default async function handler(request: VercelRequest, response: VercelRe
 
     const userAgent = getHeaderString(request.headers, 'user-agent');
 
-    if (hasCustomMeta) {
-      response.setHeader('Vary', 'User-Agent');
-    }
+    response.setHeader('Vary', 'User-Agent');
+    response.setHeader('Cache-Control', 'private, no-store, max-age=0');
+    response.setHeader('CDN-Cache-Control', 'no-store');
+    response.setHeader('Vercel-CDN-Cache-Control', 'no-store');
 
     if (hasCustomMeta && CRAWLER_UA_PATTERN.test(userAgent)) {
       const escapedTitle = escapeHtml(metaTitle || 'drunk ponies');
       const escapedDescription = escapeHtml(metaDescription);
       const escapedImage = metaImageUrl ? escapeHtml(metaImageUrl.toString()) : '';
-      const escapedUrl = escapeHtml(finalUrl);
+      const escapedShortUrl = escapeHtml(buildRequestedShortUrl(request, code));
+      const escapedDestinationUrl = escapeHtml(finalUrl);
+
+      response.setHeader('Content-Type', 'text/html; charset=utf-8');
+
+      if (request.method === 'HEAD') {
+        return response.status(200).send('');
+      }
+
       const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <title>${escapedTitle}</title>
+  <link rel="canonical" href="${escapedShortUrl}" />
+  <meta name="theme-color" content="#000000" />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="drunk ponies" />
+  <meta property="og:url" content="${escapedShortUrl}" />
   <meta property="og:title" content="${escapedTitle}" />
   ${escapedDescription ? `<meta name="description" content="${escapedDescription}" />\n  <meta property="og:description" content="${escapedDescription}" />` : ''}
   ${escapedImage ? `<meta property="og:image" content="${escapedImage}" />\n  <meta name="twitter:card" content="summary_large_image" />\n  <meta name="twitter:image" content="${escapedImage}" />` : '<meta name="twitter:card" content="summary" />'}
   <meta name="twitter:title" content="${escapedTitle}" />
   ${escapedDescription ? `<meta name="twitter:description" content="${escapedDescription}" />` : ''}
-  <meta property="og:url" content="${escapedUrl}" />
-  <meta http-equiv="refresh" content="0;url=${escapedUrl}" />
 </head>
 <body>
-  <p>Redirecting to <a href="${escapedUrl}">${escapedUrl}</a></p>
+  <p>Redirecting to <a href="${escapedDestinationUrl}">${escapedDestinationUrl}</a></p>
 </body>
 </html>`;
 
-      response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      response.setHeader('Cache-Control', link.expires_at ? 'no-store' : 'public, max-age=60, s-maxage=300');
       return response.status(200).send(html);
     }
 
@@ -631,11 +657,6 @@ export default async function handler(request: VercelRequest, response: VercelRe
       link.redirect_type === 301 || link.redirect_type === 307 || link.redirect_type === 308
         ? link.redirect_type
         : 302;
-
-    response.setHeader(
-      'Cache-Control',
-      link.expires_at ? 'no-store' : 'public, max-age=60, s-maxage=300',
-    );
 
     return response.redirect(statusCode, finalUrl);
   } catch {
