@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>drunk ponies - submission received</title>
   <meta name="description" content="Your application to drunk ponies has been submitted successfully. We review all submissions carefully." />
-  <meta name="robots" content="noindex, follow" />
+  <meta name="robots" content="noindex, follow, noimageindex" />
   <link rel="canonical" href="https://drunkponies.com/success" />
 
   <!-- Open Graph / Facebook / Discord -->
@@ -49,6 +49,16 @@
       }
     }
   </script>
+  <style>
+    img {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      -webkit-touch-callout: none;
+      pointer-events: none;
+    }
+  </style>
 </head>
 <body class="bg-white text-black min-h-screen flex flex-col items-center justify-center p-4 sm:p-12 overflow-hidden selection:bg-black selection:text-white">
   <div class="fixed inset-0 pointer-events-none z-50 opacity-[0.14] mix-blend-multiply">
@@ -74,7 +84,7 @@
     </div>
 
     <div class="w-[50vw] h-[50vw] max-w-[240px] max-h-[240px] sm:w-60 sm:h-60 md:w-68 md:h-68 rounded-full overflow-hidden select-none mx-auto shrink-0">
-      <img id="success-spinning-logo" src="https://cdn.drunkponies.com/spinning.gif" data-fallback="/assets/images/drunk%20ponies%20spinning.gif" alt="Drunk Ponies" width="300" height="300" loading="eager" decoding="async" fetchpriority="high" class="w-full h-full object-cover rounded-full" />
+      <img id="success-spinning-logo" src="https://cdn.drunkponies.com/spinning.gif" data-fallback="/assets/images/drunk%20ponies%20spinning.gif" alt="Drunk Ponies" width="300" height="300" loading="eager" decoding="async" fetchpriority="high" draggable="false" class="w-full h-full object-cover rounded-full" />
     </div>
 
     <div class="space-y-3 max-w-xl mx-auto px-4">
@@ -107,6 +117,14 @@
       img.addEventListener('error', function() {
         clearTimeout(timer);
         useFallback();
+      });
+      var logoBox = img.parentElement;
+      if (logoBox) {
+        logoBox.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+        logoBox.addEventListener('dragstart', function(e) { e.preventDefault(); });
+      }
+      document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key && e.key.toLowerCase() === 's') e.preventDefault();
       });
     })();
   </script>

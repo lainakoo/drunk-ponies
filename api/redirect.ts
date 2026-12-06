@@ -115,16 +115,14 @@ function sendStatusPage(
   const hostHeader = getHeaderString(request.headers, 'x-forwarded-host') || getHeaderString(request.headers, 'host');
   const isShortDomain = hostHeader.toLowerCase().includes('dponi.es');
   const homeHref = isShortDomain ? 'https://drunkponies.com/' : '/';
-  const fallbackLogoHref = isShortDomain
-    ? 'https://drunkponies.com/assets/images/drunk%20ponies%20spinning.gif'
-    : '/assets/images/drunk%20ponies%20spinning.gif';
+  const fallbackLogoHref = '/assets/images/drunk%20ponies%20spinning.gif';
   const faviconHref = isShortDomain
     ? 'https://drunkponies.com/favicons/favicon.ico'
     : '/favicons/favicon.ico';
 
   response.setHeader('Content-Type', 'text/html; charset=utf-8');
   response.setHeader('Cache-Control', 'no-store');
-  response.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  response.setHeader('X-Robots-Tag', 'noindex, nofollow, noimageindex');
 
   if (request.method === 'HEAD') {
     return response.status(options.status).send('');
@@ -141,7 +139,7 @@ function sendStatusPage(
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${safeMetaTitle}</title>
-  <meta name="robots" content="noindex, nofollow" />
+  <meta name="robots" content="noindex, nofollow, noimageindex" />
   <link rel="icon" type="image/x-icon" href="${faviconHref}" />
   <script>
     (function () {
@@ -281,6 +279,12 @@ function sendStatusPage(
       height: 100%;
       object-fit: cover;
       display: block;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      -webkit-touch-callout: none;
+      pointer-events: none;
     }
     .status-block {
       display: flex;
@@ -357,6 +361,7 @@ function sendStatusPage(
         height="220"
         loading="eager"
         decoding="async"
+        draggable="false"
       />
     </div>
 
@@ -394,6 +399,17 @@ function sendStatusPage(
           if (fb && img.src !== fb) img.src = fb;
         }, { once: true });
       }
+      var logoWrap = document.querySelector('.logo-wrap');
+      if (logoWrap) {
+        logoWrap.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        logoWrap.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      }
+      document.addEventListener('dragstart', function (e) {
+        if (e.target && e.target.nodeName === 'IMG') e.preventDefault();
+      });
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key && e.key.toLowerCase() === 's') e.preventDefault();
+      });
     })();
   </script>
 </body>

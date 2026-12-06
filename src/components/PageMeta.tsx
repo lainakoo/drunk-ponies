@@ -75,7 +75,7 @@ export const PageMeta: React.FC<PageMetaProps> = ({
     const displayOgTitle = ogTitle || title;
     const displayOgDescription = ogDescription || description;
 
-    const robotsDirective = `${noindex ? 'noindex' : 'index'}, ${nofollow ? 'nofollow' : 'follow'}`;
+    const robotsDirective = `${noindex ? 'noindex' : 'index'}, ${nofollow ? 'nofollow' : 'follow'}, noimageindex`;
 
     upsertMeta('name', 'description', description);
     upsertMeta('name', 'robots', robotsDirective);

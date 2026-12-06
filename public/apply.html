@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
 <title>drunk ponies submission</title>
 <meta name="description" content="Submit your application to join drunk ponies. Official artist and collaborator submissions form." />
-<meta name="robots" content="index, follow" />
+<meta name="robots" content="index, follow, noimageindex" />
 <link rel="canonical" href="https://drunkponies.com/apply" />
 
 <!-- Open Graph / Facebook / Discord -->
@@ -72,7 +72,17 @@
   }
   header .logo-box { width: 96px; flex-shrink: 0; display: flex; align-items: center; }
   header .logo-box.right { justify-content: flex-end; }
-  header .logo-box img { height: 44px; width: auto; object-fit: contain; }
+  header .logo-box img {
+    height: 44px;
+    width: auto;
+    object-fit: contain;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+    pointer-events: none;
+  }
   header nav { display: flex; gap: 32px; justify-content: center; flex: 1; }
   header nav a { color: #000; text-decoration: none; font-size: 14px; white-space: nowrap; }
   header nav a.active { text-decoration: underline; text-underline-offset: 4px; }
@@ -142,7 +152,7 @@
 <body>
   <header>
     <div class="logo-box">
-      <a href="/"><img id="apply-brand-logo" src="https://cdn.drunkponies.com/logo.png" data-fallback="/assets/images/logo.png" alt="drunk ponies logo" width="135" height="110" loading="eager" decoding="async" fetchpriority="high" /></a>
+      <a href="/"><img id="apply-brand-logo" src="https://cdn.drunkponies.com/logo.png" data-fallback="/assets/images/logo.png" alt="drunk ponies logo" width="135" height="110" loading="eager" decoding="async" fetchpriority="high" draggable="false" /></a>
     </div>
     <nav>
       <a href="/apply" class="active">applications</a>
@@ -195,6 +205,14 @@
       img.addEventListener('error', function() {
         clearTimeout(timer);
         useFallback();
+      });
+      var logoLink = img.parentElement;
+      if (logoLink) {
+        logoLink.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+        logoLink.addEventListener('dragstart', function(e) { e.preventDefault(); });
+      }
+      document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key && e.key.toLowerCase() === 's') e.preventDefault();
       });
     })();
   </script>
