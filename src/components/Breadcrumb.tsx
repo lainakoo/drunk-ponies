@@ -39,6 +39,16 @@ const SEGMENT_LABELS: Record<string, string> = {
   submitted: 'submission received',
   'thank-you': 'thank you',
   thanks: 'thank you',
+  featurefm: 'feature.fm',
+  'feature-fm': 'feature.fm',
+  ffm: 'feature.fm',
+  privacy: 'privacy policy',
+  'privacy-policy': 'privacy policy',
+  'featurefm-terms': 'feature.fm terms of service',
+  'featurefm-tos': 'feature.fm terms of service',
+  'featurefm-privacy': 'feature.fm privacy policy',
+  'feature-fm-terms': 'feature.fm terms of service',
+  'feature-fm-privacy': 'feature.fm privacy policy',
 };
 
 const HIERARCHICAL_PARENTS: Record<string, BreadcrumbItem[]> = {

@@ -8,6 +8,7 @@ import { PortalPage } from './components/PortalPage';
 import { DistributionPage } from './components/DistributionPage';
 import { ShortLinksPage } from './components/ShortLinksPage';
 import { EmailPage } from './components/EmailPage';
+import { FeatureFmLegalPage } from './components/FeatureFmLegalPage';
 import { PageMeta } from './components/PageMeta';
 import { Breadcrumb } from './components/Breadcrumb';
 import {
@@ -52,6 +53,43 @@ const NEWSLETTER_PATHS = ['/newsletter', '/news'];
 const PORTAL_PATHS = ['/portal', '/portals', '/login', '/logins', '/staff', '/artists'];
 const DISTRIBUTION_PATHS = ['/distribution', '/distro', '/music-distribution'];
 const EMAIL_PATHS = ['/email', '/contact', '/mail'];
+const FEATUREFM_TERMS_PATHS = [
+  '/featurefm/terms',
+  '/featurefm/terms-of-service',
+  '/featurefm/tos',
+  '/featurefm-terms',
+  '/featurefm-tos',
+  '/feature-fm/terms',
+  '/feature-fm/terms-of-service',
+  '/feature-fm/tos',
+  '/feature-fm-terms',
+  '/feature-fm-tos',
+  '/ffm/terms',
+  '/ffm/tos',
+  '/ffm-terms',
+  '/ffm-tos',
+];
+const FEATUREFM_PRIVACY_PATHS = [
+  '/featurefm/privacy',
+  '/featurefm/privacy-policy',
+  '/featurefm-privacy',
+  '/featurefm-privacy-policy',
+  '/feature-fm/privacy',
+  '/feature-fm/privacy-policy',
+  '/feature-fm-privacy',
+  '/feature-fm-privacy-policy',
+  '/ffm/privacy',
+  '/ffm/privacy-policy',
+  '/ffm-privacy',
+];
+const FEATUREFM_COMBINED_PATHS = [
+  '/featurefm',
+  '/featurefm/legal',
+  '/feature-fm',
+  '/feature-fm/legal',
+  '/ffm',
+  '/ffm/legal',
+];
 
 function SubmissionSkeleton() {
   return (
@@ -792,6 +830,18 @@ export default function App() {
     return <EmailPage />;
   }
 
+  if (rawPath && FEATUREFM_TERMS_PATHS.includes(rawPath)) {
+    return <FeatureFmLegalPage mode="terms" currentPath={rawPath} />;
+  }
+
+  if (rawPath && FEATUREFM_PRIVACY_PATHS.includes(rawPath)) {
+    return <FeatureFmLegalPage mode="privacy" currentPath={rawPath} />;
+  }
+
+  if (rawPath && FEATUREFM_COMBINED_PATHS.includes(rawPath)) {
+    return <FeatureFmLegalPage mode="both" currentPath={rawPath} />;
+  }
+
   useEffect(() => {
     if (
       rawPath &&
@@ -804,7 +854,10 @@ export default function App() {
       !NEWSLETTER_PATHS.includes(rawPath) &&
       !PORTAL_PATHS.includes(rawPath) &&
       !DISTRIBUTION_PATHS.includes(rawPath) &&
-      !EMAIL_PATHS.includes(rawPath)
+      !EMAIL_PATHS.includes(rawPath) &&
+      !FEATUREFM_TERMS_PATHS.includes(rawPath) &&
+      !FEATUREFM_PRIVACY_PATHS.includes(rawPath) &&
+      !FEATUREFM_COMBINED_PATHS.includes(rawPath)
     ) {
       setIs404(true);
     }
