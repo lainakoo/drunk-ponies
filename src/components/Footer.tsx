@@ -7,6 +7,7 @@ import {
   faSoundcloud,
   faBandcamp,
   faYoutube,
+  faDiscord,
 } from '@fortawesome/free-brands-svg-icons';
 import { faEnvelope, faShoppingCart, faNewspaper } from '@fortawesome/free-solid-svg-icons';
 
@@ -43,6 +44,11 @@ const FOOTER_SOCIALS = [
     name: 'Bandcamp',
     url: 'https://drunkponies.bandcamp.com',
     icon: <FontAwesomeIcon icon={faBandcamp} className="w-5 h-5 sm:w-6 sm:h-6" />,
+  },
+  {
+    name: 'Discord',
+    url: 'https://discord.com/invite/ggwy7Y8EqJ',
+    icon: <FontAwesomeIcon icon={faDiscord} className="w-5 h-5 sm:w-6 sm:h-6" />,
   },
   {
     name: 'Newsletter',

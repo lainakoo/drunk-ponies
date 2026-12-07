@@ -82,6 +82,15 @@ export const DEFAULT_SOCIALS: SocialLink[] = [
     iconName: 'Twitter',
   },
   {
+    id: 'discord',
+    name: 'Discord',
+    handle: 'drunk ponies',
+    url: 'https://discord.com/invite/ggwy7Y8EqJ',
+    category: 'social',
+    description: 'Official community server, updates & hangs',
+    iconName: 'MessageCircle',
+  },
+  {
     id: 'contact',
     name: 'General / Demos',
     handle: 'contact@drunkponies.com',

@@ -49,6 +49,8 @@ const DEFAULT_SHORT_REDIRECTS: Record<string, string> = {
   sc: 'https://drunkponies.com/sc',
   bandcamp: 'https://drunkponies.com/bandcamp',
   bc: 'https://drunkponies.com/bc',
+  discord: 'https://drunkponies.com/discord',
+  dc: 'https://drunkponies.com/dc',
   news: 'https://drunkponies.com/news',
   newsletter: 'https://drunkponies.com/newsletter',
   store: 'https://drunkponies.com/store',

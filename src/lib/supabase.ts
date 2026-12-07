@@ -44,6 +44,8 @@ export const DEFAULT_BRAND_SHORT_LINKS: DefaultBrandShortLink[] = [
   { code: 'sc', label: 'sc (soundcloud)', destination: 'https://drunkponies.com/sc' },
   { code: 'bandcamp', label: 'bandcamp', destination: 'https://drunkponies.com/bandcamp' },
   { code: 'bc', label: 'bc (bandcamp)', destination: 'https://drunkponies.com/bc' },
+  { code: 'discord', label: 'discord', destination: 'https://drunkponies.com/discord' },
+  { code: 'dc', label: 'dc (discord)', destination: 'https://drunkponies.com/dc' },
   { code: 'news', label: 'news', destination: 'https://drunkponies.com/news' },
   { code: 'newsletter', label: 'newsletter', destination: 'https://drunkponies.com/newsletter' },
   { code: 'store', label: 'store', destination: 'https://drunkponies.com/store' },

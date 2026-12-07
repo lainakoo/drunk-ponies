@@ -36,6 +36,9 @@ const REDIRECT_MAP: Record<string, { url: string; name: string }> = {
   '/bandcamp': { url: 'https://drunkponies.bandcamp.com', name: 'Bandcamp' },
   '/bc': { url: 'https://drunkponies.bandcamp.com', name: 'Bandcamp' },
 
+  '/discord': { url: 'https://discord.com/invite/ggwy7Y8EqJ', name: 'Discord' },
+  '/dc': { url: 'https://discord.com/invite/ggwy7Y8EqJ', name: 'Discord' },
+
   '/store': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
   '/shop': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
   '/merch': { url: 'https://shop.drunkponies.com', name: 'Merch Store' },
@@ -390,6 +393,14 @@ function AboutPage() {
               >
                 bandcamp
               </a>
+              <a
+                href="https://discord.com/invite/ggwy7Y8EqJ"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-2.5 py-1 border border-black/30 dark:border-white/60 hover:border-black dark:hover:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:hover:shadow-[2px_2px_0px_0px_rgba(255,255,255,1)] active:translate-y-0 active:shadow-none transition-all duration-150 cursor-pointer"
+              >
+                discord
+              </a>
             </div>
           </div>
         </motion.section>
@@ -540,7 +551,7 @@ function TermsPage() {
               5. third-party services & links
             </h2>
             <p>
-              our website contains links to external platforms and third-party services, including instagram, twitter/x, youtube, soundcloud, bandcamp, and tally. drunk ponies does not own or control these external sites and is not responsible for their content, policies, or privacy practices.
+              our website contains links to external platforms and third-party services, including instagram, twitter/x, youtube, soundcloud, bandcamp, discord, and tally. drunk ponies does not own or control these external sites and is not responsible for their content, policies, or privacy practices.
             </p>
           </section>
 
