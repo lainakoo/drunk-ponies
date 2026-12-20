@@ -3,130 +3,55 @@
   <head>
     <script>
       (function() {
-        var map = {
-          '/twitter': 'https://twitter.com/drunkponies',
-          '/x': 'https://twitter.com/drunkponies',
-          '/instagram': 'https://www.instagram.com/forthedrunkest',
-          '/ig': 'https://www.instagram.com/forthedrunkest',
-          '/insta': 'https://www.instagram.com/forthedrunkest',
-          '/youtube': 'https://youtube.com/@drunkponies',
-          '/yt': 'https://youtube.com/@drunkponies',
-          '/soundcloud': 'https://soundcloud.com/drunkponies',
-          '/sc': 'https://soundcloud.com/drunkponies',
-          '/bandcamp': 'https://drunkponies.bandcamp.com',
-          '/bc': 'https://drunkponies.bandcamp.com',
-          '/discord': 'https://discord.com/invite/ggwy7Y8EqJ',
-          '/dc': 'https://discord.com/invite/ggwy7Y8EqJ',
-          '/store': 'https://shop.drunkponies.com',
-          '/shop': 'https://shop.drunkponies.com',
-          '/merch': 'https://shop.drunkponies.com'
-        };
+        var allowed = [
+          '',
+          '/portal', '/portals', '/login', '/logins', '/staff', '/artists',
+          '/links', '/short-urls'
+        ];
         var p = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-        if (map[p]) {
-          window.location.replace(map[p]);
+        var isShortRedirect = p.indexOf('/s/') === 0;
+        if (allowed.indexOf(p) === -1 && !isShortRedirect) {
+          window.location.replace('/');
         }
       })();
     </script>
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://cdn.drunkponies.com" />
-    <link rel="dns-prefetch" href="https://cdn.drunkponies.com" />
-    <script>
-      (function() {
-        var p = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-        var nonHeroRoutes = [
-          '/apply', '/join', '/application', '/form', '/submissions', '/submit',
-          '/terms', '/terms-of-service', '/tos'
-        ];
-        if (nonHeroRoutes.indexOf(p) === -1) {
-          var link = document.createElement('link');
-          link.rel = 'preload';
-          link.as = 'image';
-          link.href = 'https://cdn.drunkponies.com/spinning.gif';
-          link.setAttribute('fetchpriority', 'high');
-          document.head.appendChild(link);
-        }
-      })();
-    </script>
-    <title>drunk ponies</title>
-    <meta name="description" content="Official landing page for Drunk Ponies label with music, releases, newsletter, and submissions." />
-    <meta name="robots" content="index, follow, noimageindex" />
-    <link rel="canonical" href="https://drunkponies.com/" />
-
-    <!-- Open Graph / Facebook / Discord -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="drunk ponies" />
-    <meta property="og:url" content="https://drunkponies.com/" />
-    <meta property="og:title" content="drunk ponies" />
-    <meta property="og:description" content="Official landing page for Drunk Ponies label with music, releases, newsletter, and submissions." />
-    <meta property="og:image" content="https://cdn.drunkponies.com/spinning.gif" />
-    <meta property="og:image:secure_url" content="https://cdn.drunkponies.com/spinning.gif" />
-    <meta property="og:image:type" content="image/gif" />
-    <meta property="og:image:alt" content="Drunk Ponies spinning logo" />
+    <title>shut down</title>
+    <meta name="description" content="the drunk ponies brand and company has been shut down as of december 19th, 2026." />
+    <meta name="robots" content="noindex, nofollow, noimageindex" />
     <meta name="theme-color" content="#ffffff" />
     <script>
       (function() {
         try {
-          var stored = localStorage.getItem('drunkponies-theme');
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var isDark = stored === 'dark' || (!stored && prefersDark);
-          if (isDark) {
-            document.documentElement.classList.add('dark');
-            var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', '#000000');
+          var appRoutes = [
+            '/portal', '/portals', '/login', '/logins', '/staff', '/artists',
+            '/links', '/short-urls'
+          ];
+          var p = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+          if (appRoutes.indexOf(p) !== -1) {
+            var stored = localStorage.getItem('drunkponies-theme');
+            var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (stored === 'dark' || (!stored && prefersDark)) {
+              document.documentElement.classList.add('dark');
+              var meta = document.querySelector('meta[name="theme-color"]');
+              if (meta) meta.setAttribute('content', '#000000');
+            }
           }
         } catch (e) {}
       })();
     </script>
 
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@drunkponies" />
-    <meta name="twitter:creator" content="@drunkponies" />
-    <meta name="twitter:url" content="https://drunkponies.com/" />
-    <meta name="twitter:title" content="drunk ponies" />
-    <meta name="twitter:description" content="Official landing page for Drunk Ponies label with music, releases, newsletter, and submissions." />
-    <meta name="twitter:image" content="https://cdn.drunkponies.com/spinning.gif" />
-    <meta name="twitter:image:alt" content="Drunk Ponies spinning logo" />
-
-    <!-- Structured Data (JSON-LD) -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "MusicGroup",
-        "name": "Drunk Ponies",
-        "url": "https://drunkponies.com/",
-        "logo": "https://cdn.drunkponies.com/logo.png",
-        "image": "https://cdn.drunkponies.com/spinning.gif",
-        "description": "Official landing page for Drunk Ponies label with music, merch, newsletter, and submissions.",
-        "sameAs": [
-          "https://twitter.com/drunkponies",
-          "https://www.instagram.com/forthedrunkest",
-          "https://youtube.com/@drunkponies",
-          "https://soundcloud.com/drunkponies",
-          "https://drunkponies.bandcamp.com",
-          "https://discord.com/invite/ggwy7Y8EqJ",
-          "https://shop.drunkponies.com",
-          "https://news.drunkponies.com/"
-        ]
-      }
-    </script>
-
-    <!-- Favicons -->
-    <link rel="icon" type="image/x-icon" href="/favicons/favicon.ico" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicons/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicons/favicon-16x16.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png" />
-    <link rel="manifest" href="/favicons/site.webmanifest" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400..800&display=swap" rel="stylesheet">
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="shut down" />
+    <meta property="og:description" content="the drunk ponies brand and company has been shut down as of december 19th, 2026." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="shut down" />
+    <meta name="twitter:description" content="the drunk ponies brand and company has been shut down as of december 19th, 2026." />
   </head>
-  <body class="text-black dark:text-white min-h-screen selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black font-['Arial',sans-serif] lowercase">
+  <body class="bg-white text-black min-h-screen font-['Arial',sans-serif] lowercase">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

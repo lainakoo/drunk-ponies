@@ -40,7 +40,7 @@ const DISTRIBUTION_POINTS = [
   {
     number: '3',
     title: 'annual contracts',
-    body: 'The way it works with us is that your release starts with an initial one-year Rights Period. After the end of the initial Rights Period, the Rights Period will be extended 30 days on a monthly basis, with a mutual 60-day period of termination notice in writing. Now this agreement can be void if there is a legal issue or copyright issue with your release, where we have to re-issue it to remove the fraudulent track.',
+    body: 'The way it works with us is that your release is on a yearly rotating contract. Which basically means after the first year of the contract agreement, you can take your release anywhere else. Now this agreement can be void if there is an legal issue or copyright issue with your release, where we have to re-issue it to remove the fraudulent track.',
   },
   {
     number: '4',
@@ -126,7 +126,7 @@ const DISTRIBUTION_FAQS: DistributionFaq[] = [
     id: 'annual-contracts',
     question: 'how long are distribution contracts and can i move my release?',
     answer:
-      'each release starts with an initial one-year Rights Period. After the end of the initial Rights Period, the Rights Period will be extended 30 days on a monthly basis, with a mutual 60-day period of termination notice in writing.',
+      'each release runs on a yearly rotating contract. once the first year of the contract agreement passes, you can take your release anywhere else.',
   },
   {
     id: 'exclusivity-fulfillment',
