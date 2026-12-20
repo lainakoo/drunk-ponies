@@ -106,54 +106,20 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Center: Centered Navigation Links */}
       <nav className="order-3 sm:order-2 basis-full sm:basis-auto flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-3.5 gap-y-1.5 sm:gap-4 md:gap-7 sm:flex-1 text-center pt-2 sm:pt-0 border-t border-black/10 dark:border-white/20 sm:border-t-0">
         <a
-          href="/apply"
+          href="/"
           className={`text-xs sm:text-sm font-normal text-black dark:text-white transition-opacity hover:opacity-50 whitespace-nowrap ${
-            currentPath === '/apply' ? 'underline underline-offset-4' : ''
+            currentPath === '/' ? 'underline underline-offset-4' : ''
           }`}
         >
-          applications
+          home
         </a>
         <a
-          href="/distribution"
+          href="/links"
           className={`text-xs sm:text-sm font-normal text-black dark:text-white transition-opacity hover:opacity-50 whitespace-nowrap ${
-            currentPath === '/distribution' ? 'underline underline-offset-4' : ''
+            currentPath === '/links' || currentPath === '/short-urls' ? 'underline underline-offset-4' : ''
           }`}
         >
-          distribution
-        </a>
-        {onNewsletterClick ? (
-          <button
-            type="button"
-            onClick={onNewsletterClick}
-            className="text-xs sm:text-sm font-normal text-black dark:text-white transition-opacity hover:opacity-50 whitespace-nowrap cursor-pointer"
-          >
-            newsletter
-          </button>
-        ) : (
-          <a
-            href="https://news.drunkponies.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs sm:text-sm font-normal text-black dark:text-white transition-opacity hover:opacity-50 whitespace-nowrap"
-          >
-            newsletter
-          </a>
-        )}
-        <a
-          href="https://shop.drunkponies.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs sm:text-sm font-normal text-black dark:text-white transition-opacity hover:opacity-50 whitespace-nowrap"
-        >
-          store
-        </a>
-        <a
-          href="/about"
-          className={`text-xs sm:text-sm font-normal text-black dark:text-white transition-opacity hover:opacity-50 whitespace-nowrap ${
-            currentPath === '/about' || currentPath === '/about-us' ? 'underline underline-offset-4' : ''
-          }`}
-        >
-          about us
+          short links
         </a>
       </nav>
 
